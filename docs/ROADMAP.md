@@ -493,7 +493,23 @@ deep natural folds, soft highlights and shadows, and dark navy, ivory, and rich
 red cloth. Use that photographic fabric treatment as the art direction for the
 Freedom option. Before implementation, decide how the per-user selection is
 stored and applied, and ensure text, controls, and focus indicators remain
-legible on both backgrounds.
+legible on all three backgrounds.
+
+#### In-app help guide and optional tour
+
+On 2026-11-25, the owner requested a first-use guide for people who are new to
+an installation. Provide a concise, task-focused Help & Getting Started guide
+that remains available after onboarding, plus a short optional tour that
+introduces the main navigation and where common tasks begin. The tour should be
+skippable and replayable, and must not block normal use.
+
+Suggested guide steps include adding a firearm, adding ammunition, recording a
+range session, and optionally managing accessories or accepting an inventory
+share. Keep help text generic to any self-hosted installation. Show
+administrator-only guidance only to administrators, and do not use seeded or
+other users' inventory records as tour examples. Decide the guide entry point
+and whether completion/dismissal state is stored per user before implementation.
 
 Firearm maintenance notifications have no assigned release. Live identity-provider
-revocation integration and multi-host operational coordination are not implemented.
+revocation integration and multi-host operational coordination are not
+implemented.

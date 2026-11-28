@@ -32,8 +32,10 @@ def firearm_read_view(firearm):
 def accessory_read_view(accessory, *, owner_id):
     """Expose accessory identity and count without locations or identifiers."""
     firearm = accessory.firearm
+    included_with_firearm = accessory.included_with_firearm
     linked_firearm = (
         SimpleNamespace(
+            id=firearm.id,
             model=firearm.model,
             manufacturer=SimpleNamespace(name=firearm.manufacturer.name)
             if firearm.manufacturer else None,
@@ -49,6 +51,17 @@ def accessory_read_view(accessory, *, owner_id):
         manufacturer=SimpleNamespace(name=accessory.manufacturer.name)
         if accessory.manufacturer else None,
         firearm=linked_firearm,
+        included_with_firearm=(
+            SimpleNamespace(
+                id=included_with_firearm.id,
+                model=included_with_firearm.model,
+                manufacturer=SimpleNamespace(name=included_with_firearm.manufacturer.name)
+                if included_with_firearm.manufacturer else None,
+            )
+            if included_with_firearm is not None
+            and included_with_firearm.owner_id == owner_id
+            else None
+        ),
     )
 
 

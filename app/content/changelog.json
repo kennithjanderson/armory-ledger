@@ -3,10 +3,12 @@
     "version": "0.1.7",
     "date": null,
     "added": [
-      "Per-user background choices: Standard canvas, battle-worn Powder-stained canvas with soot, punctures and scorch marks, and a static textured American flag, with a one-time dashboard prompt until a choice is saved."
+      "Per-user background choices: Standard canvas, battle-worn Powder-stained canvas with soot, punctures and scorch marks, and a static textured American flag, with a one-time dashboard prompt until a choice is saved.",
+      "Add accessories supplied with a firearm as separate inventory records, including their manufacturer, model, serial number and quantity. Firearm details show included and installed accessories."
     ],
     "improved": [
-      "Settings are organized into Background, Notifications, and Inventory Sharing tabs; Dashboard and Settings cards reflect the selected Powder-stained palette."
+      "Settings are organized into Background, Notifications, and Inventory Sharing tabs; Dashboard and Settings cards reflect the selected Powder-stained palette.",
+      "Accessory records distinguish the firearm they came with from their current installation or storage status, and link to associated firearm records."
     ],
     "fixed": [],
     "upgrade_notes": [

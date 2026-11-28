@@ -16,6 +16,28 @@ def get_db():
         db.close()
 
 
+def get_optional_current_user(
+    request: Request,
+    db: Session = Depends(get_db),
+) -> User | None:
+    """Resolve a signed-in user for public pages without requiring login."""
+    session_user = request.session.get("user")
+    if not isinstance(session_user, dict):
+        return None
+
+    try:
+        user_uuid = UUID(session_user.get("id"))
+    except (TypeError, ValueError):
+        request.session.clear()
+        return None
+
+    user = db.get(User, user_uuid)
+    if user is None:
+        request.session.clear()
+        return None
+    return user
+
+
 def get_current_user(
     request: Request,
     db: Session = Depends(get_db),

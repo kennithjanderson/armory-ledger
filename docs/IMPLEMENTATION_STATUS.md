@@ -1,5 +1,31 @@
 # Armory Ledger Implementation Status
 
+## Owner-accepted — v0.1.7-dev.2 included accessories (2026-11-27)
+
+Firearm create/edit forms can add separate accessory records with name, quantity,
+manufacturer, model, and serial number, and associate them with the firearm as
+acquisition provenance. Accessories have a new nullable
+`included_with_firearm_id` reference independent of the current installed
+`firearm_id` and `storage_location`; standalone accessory forms also expose the
+distinction. The Accessories view labels current placement as Current Status and
+displays included-with provenance separately. Current Status identifies included
+accessories instead of showing “Not recorded.” Firearm details list included
+and installed accessories, and accessory detail pages link back to their
+associated firearm. Shared accessory detail links use the shared firearm route,
+preserving the read-only sharing boundary. Service validation checks that both
+referenced firearms belong to the accessory owner. Firearm creation/update and
+its included accessories are committed atomically.
+
+Migration `7d21b4a6c903` follows applied development head `9a8f30d1c2e7` in the
+source chain and is applied in the development database (head
+`7d21b4a6c903`). Final focused regression verification passed 47 tests across
+accessory inclusion, inventory sharing, Shooting Log pages, range services and
+public-page rendering. The owner confirmed successful accessory creation and browser acceptance. A
+follow-up correction makes signed-in About/Privacy and Changelog pages resolve
+the user's current background from the database, avoiding stale session theme
+data. The owner confirmed those pages follow the selected theme when signed in
+and use Standard when signed out. Dev.2 is complete by owner acceptance.
+
 ## Owner-accepted — v0.1.7-dev.1 user-selectable backgrounds (2026-11-27)
 
 The development branch adds a per-user Settings picker for Standard,
@@ -20,10 +46,12 @@ Jinja syntax parsing, changelog JSON parsing, JavaScript syntax checking, and
 `git diff --check` pass. The owner confirmed the Powder-stained background in
 the browser after the CSS background-order fix and development rebuild on
 2026-11-27. The desktop-only Freedom navigation contrast adjustment is included
-in the current rebuilt development image; direct browser confirmation of that
-minor contrast change is still pending. No new automated tests were added or
-run for the visual changes. This background-picker checkpoint is complete by
-owner acceptance; remaining v0.1.7 work is listed in the roadmap.
+in the development build. The owner confirmed that longer pages shift the
+Freedom flag crop with page layout and likes the resulting effect. Signed-in
+public pages follow the selected background, while signed-out pages remain
+Standard. Automated tests cover public route layout and selected-theme context,
+but do not render the background artwork. This background-picker checkpoint is
+complete by owner acceptance; remaining v0.1.7 work is listed in the roadmap.
 
 The owner confirmed the remaining v0.1.7 order: Dev.2 included accessory entry
 with firearm add/edit, Dev.3 firearm transfer, and Dev.4 a help guide and optional

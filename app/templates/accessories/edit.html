@@ -136,12 +136,12 @@
         </div>
 
         <div class="form-field form-field-wide">
-            <label for="location-type">Current Location</label>
+            <label for="location-type">Current Status</label>
 
             <select id="location-type" name="location_type">
                 <option
                     value="none"
-                    {% if not accessory.firearm_id and not accessory.storage_location %}selected{% endif %}
+                    {% if not accessory.firearm_id and not accessory.storage_location and not accessory.included_with_firearm_id %}selected{% endif %}
                 >
                     Not recorded
                 </option>
@@ -159,7 +159,25 @@
                 >
                     Stored at location
                 </option>
+
+                <option
+                    value="included"
+                    {% if accessory.included_with_firearm_id and not accessory.firearm_id and not accessory.storage_location %}selected{% endif %}
+                >
+                    Included with firearm
+                </option>
             </select>
+        </div>
+
+        <div class="form-field form-field-wide" id="included-with-firearm-field" {% if not accessory.included_with_firearm_id %}hidden{% endif %}>
+            <label for="included-with-firearm-id">Included with firearm (optional)</label>
+            <select id="included-with-firearm-id" name="included_with_firearm_id">
+                <option value="">Not recorded</option>
+                {% for firearm in firearms %}
+                <option value="{{ firearm.id }}" {% if accessory.included_with_firearm_id == firearm.id %}selected{% endif %}>{% if firearm.manufacturer %}{{ firearm.manufacturer.name }} {% endif %}{{ firearm.model }}</option>
+                {% endfor %}
+            </select>
+            <p class="form-help">This records how the accessory was acquired. It does not mark it as installed.</p>
         </div>
 
         <div
@@ -314,7 +332,7 @@
 </div>
 
 <script
-    src="{{ url_for('static', path='/js/accessory-form.js') }}?v={{ app_version }}-edit1"
+    src="{{ url_for('static', path='/js/accessory-form.js') }}?v={{ app_version }}-included1"
     defer
 ></script>
 

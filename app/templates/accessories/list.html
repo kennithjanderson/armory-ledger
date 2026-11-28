@@ -79,12 +79,14 @@
 
                         <div class="firearm-detail">
                             <span class="firearm-detail-label">
-                                Current Location
+                                Current Status
                             </span>
 
                             <span class="firearm-detail-value">
-                                {% if accessory.firearm %}
+                                {% if accessory.firearm and accessory.firearm.owner_id == current_user.id %}
                                     Installed on {{ accessory.firearm.model }}
+                                {% elif accessory.included_with_firearm and accessory.included_with_firearm.owner_id == current_user.id %}
+                                    Included with {{ accessory.included_with_firearm.model }}
                                 {% elif accessory.storage_location %}
                                     {{ accessory.storage_location }}
                                 {% else %}
@@ -92,6 +94,15 @@
                                 {% endif %}
                             </span>
                         </div>
+
+                        {% if accessory.included_with_firearm and accessory.included_with_firearm.owner_id == current_user.id %}
+                        <div class="firearm-detail">
+                            <span class="firearm-detail-label">Included with</span>
+                            <span class="firearm-detail-value">
+                                <a class="firearm-view-link" href="/firearms/{{ accessory.included_with_firearm.id }}">{% if accessory.included_with_firearm.manufacturer %}{{ accessory.included_with_firearm.manufacturer.name }} {% endif %}{{ accessory.included_with_firearm.model }}</a>
+                            </span>
+                        </div>
+                        {% endif %}
 
                         <div class="firearm-detail">
                             <span class="firearm-detail-label">
@@ -197,6 +208,7 @@
                     <div class="firearm-status">Qty {{ accessory.quantity }}</div>
                 </div>
                 {% if accessory.firearm %}<p>Installed on {{ accessory.firearm.manufacturer.name if accessory.firearm.manufacturer else '' }} {{ accessory.firearm.model }}</p>{% endif %}
+                {% if accessory.included_with_firearm %}<p>Included with {{ accessory.included_with_firearm.manufacturer.name if accessory.included_with_firearm.manufacturer else '' }} {{ accessory.included_with_firearm.model }}</p>{% endif %}
                 <div class="firearm-card-footer">
                     <span>Shared by {{ group.owner.display_name }}</span>
                     <a class="firearm-view-link" href="/accessories/shared/{{ group.owner.id }}/{{ accessory.id }}">View shared record →</a>

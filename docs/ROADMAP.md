@@ -443,10 +443,11 @@ and transfer-request notification work, and adds firearm accessory acquisition,
 compatibility, bundle handling, and visual customization. The owner confirmed
 the following checkpoint order on 2026-11-27: Dev.1 backgrounds (complete),
 Dev.2 included accessories during firearm entry, Dev.3 firearm transfers, and
-Dev.4 help guide and optional tour. Transfer and accessory data-model details
-remain to be designed before implementation.
+Dev.4 help guide and optional tour. Dev.2's inclusion-provenance model and
+owner-validation rules are now defined in source; transfer behavior remains to
+be designed before Dev.3.
 
-#### v0.1.7-dev.2 — Add included accessories while adding firearms (next)
+#### v0.1.7-dev.2 — Add included accessories while adding firearms (owner-accepted)
 
 When creating a firearm, allow the owner to add accessories supplied with it as
 separate accessory records. Make the same workflow available when editing a
@@ -457,13 +458,19 @@ provenance there.
 
 Rename the Accessories form's **Current Location** label to **Current Status**.
 Retain the existing choices for not recorded, installed on a firearm, and stored
-at a location, and add **Included with firearm** with a firearm selector. Keep
-acquisition provenance distinct from current status/location: an accessory may
-have been included with a firearm and later be stored separately. The selector
-for inclusion must not imply that the accessory is installed. Preserve current
-owner checks and validate that every selected firearm belongs to the accessory
-owner. Define the additive form fields and migration before implementation; do
-not silently convert existing firearm/location data.
+at a location, and add **Included with firearm** with a firearm selector. Source
+implementation records inclusion separately from current installation and
+storage, so an accessory may later be stored or installed without losing its
+acquisition history. Both create/edit entry paths create separate accessory
+records with independent manufacturer, model, and serial-number fields, plus a
+quantity field. Duplicate detection uses the accessory's full identity rather
+than name alone. Migration `7d21b4a6c903` is applied in development. The owner
+confirmed browser acceptance on 2026-11-27. Firearm details list included and
+installed items, accessory details link to the associated firearm, and
+included-only accessories show their included firearm in Current Status. A
+follow-up public-page theme refresh was confirmed by the owner: signed-in
+About/Privacy and Changelog use the saved theme, and signed-out views use
+Standard. Dev.2 is complete by owner acceptance.
 
 #### v0.1.7-dev.3 — Firearm transfer
 

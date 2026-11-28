@@ -29,6 +29,8 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("storage-location-field");
     const firearmId = document.getElementById("firearm-id");
     const storageLocation = document.getElementById("storage-location");
+    const includedWithFirearmId = document.getElementById("included-with-firearm-id");
+    const includedWithFirearmField = document.getElementById("included-with-firearm-field");
 
     const formMode = accessoryForm?.dataset.mode || "create";
     const accessoryId = accessoryForm?.dataset.accessoryId || null;
@@ -51,7 +53,9 @@ document.addEventListener("DOMContentLoaded", () => {
         !firearmLocationField ||
         !storageLocationField ||
         !firearmId ||
-        !storageLocation
+        !storageLocation ||
+        !includedWithFirearmId ||
+        !includedWithFirearmField
     ) {
         return;
     }
@@ -362,6 +366,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         firearmLocationField.hidden = type !== "firearm";
         storageLocationField.hidden = type !== "storage";
+        includedWithFirearmField.hidden =
+            type !== "included" && !includedWithFirearmId.value;
 
         /*
          * Clear the inactive location value.
@@ -484,6 +490,13 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
+        if (locationType.value === "included" && !includedWithFirearmId.value) {
+            accessoryFormError.textContent =
+                "Please select the firearm this accessory came with.";
+            includedWithFirearmId.focus();
+            return;
+        }
+
         const isEdit = formMode === "edit";
 
         if (isEdit && !accessoryId) {
@@ -526,6 +539,8 @@ document.addEventListener("DOMContentLoaded", () => {
                             optionalValue(purchaseLocation),
                         firearm_id:
                             selectedFirearmId,
+                        included_with_firearm_id:
+                            includedWithFirearmId.value || null,
                         storage_location:
                             selectedStorageLocation,
                         notes:
@@ -591,6 +606,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "change",
         updateLocationFields
     );
+    includedWithFirearmId.addEventListener("change", updateLocationFields);
 
     modalSave.addEventListener(
         "click",

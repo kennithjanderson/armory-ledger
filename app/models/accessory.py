@@ -46,6 +46,13 @@ class Accessory(Base):
         index=True,
     )
 
+    included_with_firearm_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("firearms.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+
     name: Mapped[str] = mapped_column(
         String(255),
         nullable=False,
@@ -103,4 +110,7 @@ class Accessory(Base):
 
     owner = relationship("User")
     manufacturer = relationship("Organization")
-    firearm = relationship("Firearm")
+    firearm = relationship("Firearm", foreign_keys=[firearm_id])
+    included_with_firearm = relationship(
+        "Firearm", foreign_keys=[included_with_firearm_id]
+    )

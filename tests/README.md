@@ -69,6 +69,16 @@ authorized disposable database.
 CSRF headers, request payloads and cancellation. It does not replace browser
 acceptance of rendered page layout and native controls.
 
+## Accessory acquisition provenance
+
+`test_accessory_inclusion.py` compiles the accessory provenance migration to
+PostgreSQL DDL without connecting to a database, checks the linear parent and
+reverse operations, confirms that accessory service paths owner-check both
+firearm references, verifies accessory manufacturer/model/serial values are
+stored by the firearm endpoints, validates ORM relationship disambiguation, and
+parses the affected Jinja forms. It does not replace authenticated HTTP tests or browser
+acceptance, and it does not apply the migration to an application database.
+
 ## Inventory sharing
 
 `test_inventory_sharing.py` uses the synthetic SQLite fixture to check pending

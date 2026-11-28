@@ -194,10 +194,17 @@ write USD and distinguish unknown NULL from recorded zero. Display uses currency
 formatting; number inputs use plain decimal text. Status changes do not remove
 ownership records or transfer database ownership to another user.
 
-Accessories record quantity, identification/purchase metadata, and either an
-assigned firearm or storage location. The service rejects simultaneous firearm
-and storage placement and verifies ownership of assigned firearms. Quantity must
-be at least one; a database check exists in its migration.
+Accessories record quantity and identification/purchase metadata, an optional
+current installed-firearm or storage-location assignment, and separate optional
+acquisition provenance identifying the firearm they were included with. The
+service validates ownership for both firearm references. Inclusion does not
+mean installation; a later storage or installation change preserves the
+included-with reference. Adding included accessories from firearm create/edit
+creates ordinary owner-owned accessory records, including their own optional
+manufacturer, model, and serial number, in the same transaction as the firearm
+update. The Accessories page shows current status separately from included-with
+provenance. Quantity must be at least one; a database check exists in its
+migration.
 
 ### Shared reference data
 
@@ -332,6 +339,9 @@ The source revision chain, read from files without executing Alembic, is:
 → 480378f66895 canonical reference-name audit
 → 12ef7a4b9c31 inventory sharing (last verified applied development head)
 → b61a4e70c2d9 shotgun ammunition support (source only; not applied)
+→ c8149f20a67b user background theme
+→ 9a8f30d1c2e7 background selection state (last verified applied development head)
+→ 7d21b4a6c903 accessory included-with provenance (source only; not applied)
 ```
 
 The old [schema plan](v0.1.2-schema-plan.md) predates the last two migration files.

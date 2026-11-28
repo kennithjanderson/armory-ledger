@@ -60,6 +60,7 @@ def get_accessory(
         .options(
             joinedload(Accessory.manufacturer),
             joinedload(Accessory.firearm),
+            joinedload(Accessory.included_with_firearm),
         )
         .where(
             Accessory.id == accessory_id,
@@ -85,6 +86,7 @@ def create_accessory(
     purchase_date: date | None = None,
     purchase_location: str | None = None,
     firearm_id: UUID | None = None,
+    included_with_firearm_id: UUID | None = None,
     storage_location: str | None = None,
     notes: str | None = None,
 ) -> Accessory:
@@ -120,6 +122,13 @@ def create_accessory(
             firearm_id=firearm_id,
         )
 
+    if included_with_firearm_id is not None:
+        _get_owned_firearm(
+            db,
+            owner_id=owner_id,
+            firearm_id=included_with_firearm_id,
+        )
+
     accessory = Accessory(
         owner_id=owner_id,
         name=name,
@@ -130,6 +139,7 @@ def create_accessory(
         purchase_date=purchase_date,
         purchase_location=purchase_location,
         firearm_id=firearm_id,
+        included_with_firearm_id=included_with_firearm_id,
         storage_location=storage_location,
         notes=notes,
     )
@@ -159,6 +169,7 @@ def update_accessory(
     purchase_date: date | None = None,
     purchase_location: str | None = None,
     firearm_id: UUID | None = None,
+    included_with_firearm_id: UUID | None = None,
     storage_location: str | None = None,
     notes: str | None = None,
 ) -> Accessory:
@@ -200,6 +211,13 @@ def update_accessory(
             firearm_id=firearm_id,
         )
 
+    if included_with_firearm_id is not None:
+        _get_owned_firearm(
+            db,
+            owner_id=owner_id,
+            firearm_id=included_with_firearm_id,
+        )
+
     changes = {}
 
     fields = {
@@ -211,6 +229,7 @@ def update_accessory(
         "purchase_date": purchase_date,
         "purchase_location": purchase_location,
         "firearm_id": firearm_id,
+        "included_with_firearm_id": included_with_firearm_id,
         "storage_location": storage_location,
         "notes": notes,
     }

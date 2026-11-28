@@ -216,6 +216,13 @@
 </div>
 
 <div class="form-field form-field-wide">
+    <label>Accessories included with this firearm</label>
+    <p class="form-help">These become separate items in your accessory inventory. You can add more details there later.</p>
+    <div id="included-accessory-list"></div>
+    <button type="button" class="button-secondary" id="add-included-accessory">+ Add included accessory</button>
+</div>
+
+<div class="form-field form-field-wide">
     <label for="notes">Notes</label>
 
     <textarea
@@ -399,7 +406,7 @@
 </div>
 
 <script
-    src="{{ url_for('static', path='/js/firearm-form.js') }}?v={{ app_version }}"
+    src="{{ url_for('static', path='/js/firearm-form.js') }}"
     defer
 ></script>
 <script

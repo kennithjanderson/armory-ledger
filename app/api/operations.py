@@ -207,7 +207,7 @@ def save_background(
     db.commit()
     session_user = request.session.get('user')
     if isinstance(session_user, dict):
-        session_user['background_theme'] = theme
+        request.session['user'] = {**session_user, 'background_theme': theme}
     return {'success': True, 'theme': theme}
 
 

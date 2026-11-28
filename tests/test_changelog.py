@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from types import ModuleType, SimpleNamespace
 import unittest
 from unittest.mock import patch
+from starlette.requests import Request
 
 from fastapi import FastAPI
 from fastapi.templating import Jinja2Templates
@@ -46,7 +47,17 @@ class ChangelogTests(unittest.TestCase):
         rendering=ModuleType('app.main_templates');rendering.templates=Jinja2Templates(env=env)
         config=ModuleType('app.core.config');config.settings=SimpleNamespace(app_name='Test',app_version='0.1.3',
             armory_operator_name=None,armory_support_email=None,armory_support_url=None)
-        with patch.dict(sys.modules,{m.__name__:m for m in [rendering,config]}):
+        dependencies=ModuleType('app.core.dependencies')
+        def optional_user(request: Request):
+            session_user=request.session.get('user')
+            if not session_user:
+                return None
+            return SimpleNamespace(
+                display_name=session_user.get('name',''),
+                background_theme=session_user.get('background_theme','standard'),
+            )
+        dependencies.get_optional_current_user=optional_user
+        with patch.dict(sys.modules,{m.__name__:m for m in [rendering,config,dependencies]}):
             spec=importlib.util.spec_from_file_location('test_changelog_router',ROOT/'app/api/changelog.py')
             module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
             about_spec=importlib.util.spec_from_file_location('test_public_about_router',ROOT/'app/api/about.py')
@@ -103,7 +114,8 @@ class ChangelogTests(unittest.TestCase):
         self.assertIn('mailto:support@example.invalid',configured_about.text)
         self.assertIn('href="https://example.invalid/support"',configured_about.text)
         session_data['user'] = {'id':'test-user-id','email':'test@example.invalid',
-                                'name':'Test <User>','is_admin':False}
+                                'name':'Test <User>','is_admin':False,
+                                'background_theme':'powder_stained'}
         signed_in = asyncio.run(request())
         self.assertEqual(signed_in.status_code,200)
         self.assertIn('class="app-footer"',signed_in.text)
@@ -113,6 +125,7 @@ class ChangelogTests(unittest.TestCase):
         self.assertIn('About / Privacy',signed_in.text)
         self.assertIn('Test &lt;User&gt;',signed_in.text)
         self.assertIn('class="user-menu"',signed_in.text)
+        self.assertIn('data-background-theme="powder_stained"',signed_in.text)
         self.assertNotIn('>Sign in</a>',signed_in.text)
         for target in ['/dashboard','/firearms','/ammunition','/accessories','/range','/settings','/auth/logout']:
             self.assertIn(f'href="{target}"',signed_in.text)
@@ -121,6 +134,7 @@ class ChangelogTests(unittest.TestCase):
         self.assertEqual(signed_about.status_code,200)
         self.assertIn('Test &lt;User&gt;',signed_about.text)
         self.assertIn('class="app-footer"',signed_about.text)
+        self.assertIn('data-background-theme="powder_stained"',signed_about.text)
         self.assertIn('id="system-status"',signed_about.text)
         self.assertNotIn('>Sign in</a>',signed_about.text)
         self.assertEqual(re.search(r'<nav class="app-nav".*?</nav>',signed_about.text,re.S).group(),
@@ -128,6 +142,8 @@ class ChangelogTests(unittest.TestCase):
         session_data['user']['is_admin'] = True
         self.assertIn('href="/admin"',asyncio.run(request()).text)
         session_data.clear()
+        signed_out_again=asyncio.run(request('/about'))
+        self.assertIn('data-background-theme="standard"',signed_out_again.text)
         malicious=[{'version':'1.0.0','date':None,'unreleased':False,'sections':[('Added',['<script>alert(1)</script>','[link](javascript:alert(1))'])]}]
         with patch.object(module,'load_changelog',return_value=malicious):
             html=asyncio.run(request()).text

@@ -120,16 +120,16 @@
 
             <div class="record-detail-item">
                 <span class="firearm-detail-label">
-                    Current Location
+                    Current Status
                 </span>
 
                 <span class="record-detail-value">
-                    {% if accessory.firearm %}
+                    {% if accessory.firearm and accessory.firearm.owner_id == current_user.id %}
                         Installed on
-                        {% if accessory.firearm.manufacturer %}
-                            {{ accessory.firearm.manufacturer.name }}
-                        {% endif %}
-                        {{ accessory.firearm.model }}
+                        <a class="firearm-view-link" href="/firearms/{{ accessory.firearm.id }}">{% if accessory.firearm.manufacturer %}{{ accessory.firearm.manufacturer.name }} {% endif %}{{ accessory.firearm.model }}</a>
+                    {% elif accessory.included_with_firearm and accessory.included_with_firearm.owner_id == current_user.id %}
+                        Included with
+                        <a class="firearm-view-link" href="/firearms/{{ accessory.included_with_firearm.id }}">{% if accessory.included_with_firearm.manufacturer %}{{ accessory.included_with_firearm.manufacturer.name }} {% endif %}{{ accessory.included_with_firearm.model }}</a>
                     {% elif accessory.storage_location %}
                         {{ accessory.storage_location }}
                     {% else %}
@@ -137,6 +137,15 @@
                     {% endif %}
                 </span>
             </div>
+
+            {% if accessory.firearm and accessory.included_with_firearm and accessory.included_with_firearm.owner_id == current_user.id %}
+            <div class="record-detail-item">
+                <span class="firearm-detail-label">Included with</span>
+                <span class="record-detail-value">
+                    <a class="firearm-view-link" href="/firearms/{{ accessory.included_with_firearm.id }}">{% if accessory.included_with_firearm.manufacturer %}{{ accessory.included_with_firearm.manufacturer.name }} {% endif %}{{ accessory.included_with_firearm.model }}</a>
+                </span>
+            </div>
+            {% endif %}
 
         </div>
 

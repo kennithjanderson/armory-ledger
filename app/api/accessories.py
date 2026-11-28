@@ -49,6 +49,7 @@ class AccessoryCreateRequest(BaseModel):
     purchase_date: date | None = None
     purchase_location: str | None = Field(default=None, max_length=255)
     firearm_id: UUID | None = None
+    included_with_firearm_id: UUID | None = None
     storage_location: str | None = Field(default=None, max_length=255)
     notes: str | None = None
 
@@ -102,6 +103,7 @@ async def accessory_list(
         .options(
             joinedload(Accessory.manufacturer),
             joinedload(Accessory.firearm),
+            joinedload(Accessory.included_with_firearm).joinedload(Firearm.manufacturer),
         )
         .where(Accessory.owner_id == current_user.id)
         .order_by(Accessory.created_at.desc())
@@ -115,6 +117,7 @@ async def accessory_list(
             .options(
                 joinedload(Accessory.manufacturer),
                 joinedload(Accessory.firearm).joinedload(Firearm.manufacturer),
+                joinedload(Accessory.included_with_firearm).joinedload(Firearm.manufacturer),
             )
             .where(Accessory.owner_id == owner.id)
             .order_by(Accessory.created_at.desc(), Accessory.id)
@@ -271,6 +274,7 @@ async def accessory_create(
             purchase_date=payload.purchase_date,
             purchase_location=payload.purchase_location,
             firearm_id=payload.firearm_id,
+            included_with_firearm_id=payload.included_with_firearm_id,
             storage_location=payload.storage_location,
             notes=payload.notes,
         )
@@ -321,6 +325,7 @@ async def accessory_update(
             purchase_date=payload.purchase_date,
             purchase_location=payload.purchase_location,
             firearm_id=payload.firearm_id,
+            included_with_firearm_id=payload.included_with_firearm_id,
             storage_location=payload.storage_location,
             notes=payload.notes,
         )
@@ -429,6 +434,7 @@ async def shared_accessory_detail(
         .options(
             joinedload(Accessory.manufacturer),
             joinedload(Accessory.firearm).joinedload(Firearm.manufacturer),
+            joinedload(Accessory.included_with_firearm).joinedload(Firearm.manufacturer),
         )
         .where(Accessory.id == accessory_id, Accessory.owner_id == owner.id)
     )

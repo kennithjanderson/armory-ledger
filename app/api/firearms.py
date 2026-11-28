@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from pydantic import BaseModel, Field
@@ -15,6 +15,7 @@ from app.models.firearm import (
     FirearmStatus,
     FirearmType,
 )
+from app.models.accessory import Accessory
 from app.models.user import User
 from app.main_templates import templates
 
@@ -51,6 +52,14 @@ router = APIRouter(
 class ManufacturerCreateRequest(BaseModel):
     name: str = Field(min_length=1, max_length=255)
 
+
+class IncludedAccessoryRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    quantity: int = Field(default=1, ge=1, le=100000)
+    manufacturer_id: UUID | None = None
+    model: str | None = Field(default=None, max_length=255)
+    serial_number: str | None = Field(default=None, max_length=255)
+
 class FirearmCreateRequest(BaseModel):
     manufacturer_id: UUID | None = None
     model: str = Field(min_length=1, max_length=255)
@@ -67,6 +76,9 @@ class FirearmCreateRequest(BaseModel):
     )
     status: FirearmStatus = FirearmStatus.OWNED
     notes: str | None = None
+    included_accessories: list[IncludedAccessoryRequest] = Field(
+        default_factory=list, max_length=25
+    )
 
 
 class FirearmUpdateRequest(BaseModel):
@@ -85,6 +97,54 @@ class FirearmUpdateRequest(BaseModel):
     )
     status: FirearmStatus
     notes: str | None = None
+    included_accessories: list[IncludedAccessoryRequest] = Field(
+        default_factory=list, max_length=25
+    )
+
+
+def _validated_included_accessories(db, items):
+    cleaned = []
+    seen = set()
+    for item in items:
+        name = " ".join(item.name.strip().split())
+        if not name:
+            raise ValueError("Included accessory name is required.")
+        manufacturer_id = item.manufacturer_id
+        if manufacturer_id is not None:
+            manufacturer = db.scalar(
+                select(Organization)
+                .join(
+                    ManufacturerProfile,
+                    ManufacturerProfile.organization_id == Organization.id,
+                )
+                .where(
+                    Organization.id == manufacturer_id,
+                    ManufacturerProfile.is_selectable.is_(True),
+                )
+            )
+            if manufacturer is None:
+                raise ValueError("An included accessory manufacturer is invalid.")
+        model = " ".join((item.model or "").strip().split()) or None
+        serial_number = (item.serial_number or "").strip() or None
+        identity = _included_accessory_identity(
+            name, manufacturer_id, model, serial_number
+        )
+        if identity in seen:
+            raise ValueError(
+                "The same included accessory was entered more than once; use its quantity for multiples."
+            )
+        seen.add(identity)
+        cleaned.append((name, item.quantity, manufacturer_id, model, serial_number))
+    return cleaned
+
+
+def _included_accessory_identity(name, manufacturer_id, model, serial_number):
+    return (
+        " ".join(name.split()).casefold(),
+        manufacturer_id,
+        " ".join((model or "").split()).casefold(),
+        " ".join((serial_number or "").split()).casefold(),
+    )
 
 def validate_date_precision(
     value: date | None,
@@ -329,6 +389,13 @@ async def firearm_create(
     if payload.notes is not None:
         notes = payload.notes.strip() or None
 
+    try:
+        included_accessories = _validated_included_accessories(
+            db, payload.included_accessories
+        )
+    except ValueError as exc:
+        return {"success": False, "error": str(exc)}
+
     firearm = Firearm(
         owner_id=current_user.id,
         manufacturer_id=manufacturer.id if manufacturer else None,
@@ -346,7 +413,22 @@ async def firearm_create(
         notes=notes,
     )
     db.add(firearm)
-    db.commit()
+    try:
+        db.flush()
+        for accessory_name, quantity, manufacturer_id, model, serial_number in included_accessories:
+            db.add(Accessory(
+                owner_id=current_user.id,
+                name=accessory_name,
+                quantity=quantity,
+                manufacturer_id=manufacturer_id,
+                model=model,
+                serial_number=serial_number,
+                included_with_firearm_id=firearm.id,
+            ))
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     db.refresh(firearm)
 
     return {
@@ -446,6 +528,38 @@ async def firearm_update(
     notes = None
     if payload.notes is not None:
         notes = payload.notes.strip() or None
+
+    try:
+        included_accessories = _validated_included_accessories(
+            db, payload.included_accessories
+        )
+    except ValueError as exc:
+        return {"success": False, "error": str(exc)}
+
+    existing_included = db.scalars(
+            select(Accessory).where(
+                Accessory.owner_id == current_user.id,
+                Accessory.included_with_firearm_id == firearm.id,
+            )
+        ).all()
+    existing_included_identities = {
+        _included_accessory_identity(
+            accessory.name,
+            accessory.manufacturer_id,
+            accessory.model,
+            accessory.serial_number,
+        )
+        for accessory in existing_included
+    }
+    if any(
+        _included_accessory_identity(name, manufacturer_id, model, serial_number)
+        in existing_included_identities
+        for name, _quantity, manufacturer_id, model, serial_number in included_accessories
+    ):
+        return {
+            "success": False,
+            "error": "That included accessory is already recorded for this firearm. Edit its quantity or details instead.",
+        }
 
     changes = {}
 
@@ -600,7 +714,7 @@ async def firearm_update(
             "new": notes,
         }
 
-    if not changes:
+    if not changes and not included_accessories:
         return {
             "success": True,
             "changed": False,
@@ -633,18 +747,28 @@ async def firearm_update(
     firearm.status = payload.status
     firearm.notes = notes
 
-    audit_event = AuditEvent(
-        owner_id=firearm.owner_id,
-        actor_user_id=current_user.id,
-        entity_type="firearm",
-        entity_id=firearm.id,
-        action="updated",
-        changes=changes,
-    )
-
-    db.add(audit_event)
+    if changes:
+        audit_event = AuditEvent(
+            owner_id=firearm.owner_id,
+            actor_user_id=current_user.id,
+            entity_type="firearm",
+            entity_id=firearm.id,
+            action="updated",
+            changes=changes,
+        )
+        db.add(audit_event)
 
     try:
+        for accessory_name, quantity, manufacturer_id, model, serial_number in included_accessories:
+            db.add(Accessory(
+                owner_id=current_user.id,
+                name=accessory_name,
+                quantity=quantity,
+                manufacturer_id=manufacturer_id,
+                model=model,
+                serial_number=serial_number,
+                included_with_firearm_id=firearm.id,
+            ))
         db.commit()
     except Exception:
         db.rollback()
@@ -654,7 +778,8 @@ async def firearm_update(
 
     return {
         "success": True,
-        "changed": True,
+        "changed": bool(changes),
+        "accessories_added": len(included_accessories),
         "firearm": {
             "id": str(firearm.id),
         },
@@ -681,6 +806,12 @@ async def firearm_edit(
         )
 
     calibers = list_selectable_calibers(db)
+    included_accessories = db.scalars(
+        select(Accessory).where(
+            Accessory.owner_id == current_user.id,
+            Accessory.included_with_firearm_id == firearm.id,
+        ).order_by(Accessory.created_at, Accessory.id)
+    ).all()
 
     return templates.TemplateResponse(
         request=request,
@@ -691,6 +822,7 @@ async def firearm_edit(
             "current_user": current_user,
             "is_admin": request.session["user"].get("is_admin", False),
             "firearm": firearm,
+            "included_accessories": included_accessories,
             "calibers": calibers,
             "firearm_types": list(FirearmType),
             "firearm_statuses": list(FirearmStatus),
@@ -755,6 +887,19 @@ async def firearm_detail(
         )
     ).all()
 
+    linked_accessories = db.scalars(
+        select(Accessory)
+        .options(joinedload(Accessory.manufacturer))
+        .where(
+            Accessory.owner_id == current_user.id,
+            or_(
+                Accessory.included_with_firearm_id == firearm.id,
+                Accessory.firearm_id == firearm.id,
+            ),
+        )
+        .order_by(Accessory.name.asc(), Accessory.id)
+    ).all()
+
     return templates.TemplateResponse(
         request=request,
         name="firearms/detail.html",
@@ -764,6 +909,7 @@ async def firearm_detail(
             "current_user": current_user,
             "is_admin": request.session["user"].get("is_admin", False),
             "firearm": firearm,
+            "linked_accessories": linked_accessories,
             "range_history": range_history,
             "recorded_rounds": get_firearm_recorded_rounds(
                 db, owner_id=current_user.id, firearm_id=firearm.id,

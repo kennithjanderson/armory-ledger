@@ -215,6 +215,37 @@
     <div class="record-detail-card">
         <div class="record-detail-header">
             <div>
+                <div class="page-marker">EQUIPMENT</div>
+                <h2>Included &amp; Installed Accessories</h2>
+            </div>
+        </div>
+
+        {% if linked_accessories %}
+        <div class="record-detail-grid">
+            {% for accessory in linked_accessories %}
+            <div class="record-detail-item">
+                <span class="firearm-detail-label">
+                    {% if accessory.firearm_id == firearm.id %}Installed on this firearm{% endif %}
+                    {% if accessory.firearm_id == firearm.id and accessory.included_with_firearm_id == firearm.id %} · {% endif %}
+                    {% if accessory.included_with_firearm_id == firearm.id %}Included with this firearm{% endif %}
+                </span>
+                <span class="record-detail-value">
+                    {% if accessory.manufacturer %}{{ accessory.manufacturer.name }} {% endif %}{{ accessory.name }}
+                    {% if accessory.model %} · {{ accessory.model }}{% endif %}
+                    · Qty {{ accessory.quantity }}
+                </span>
+                <a href="/accessories/{{ accessory.id }}" class="record-back">View Accessory →</a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="record-empty-value">No accessories are recorded as included with or installed on this firearm.</p>
+        {% endif %}
+    </div>
+
+    <div class="record-detail-card">
+        <div class="record-detail-header">
+            <div>
                 <div class="page-marker">ACTIVITY</div>
                 <h2>Shooting History</h2>
             </div>

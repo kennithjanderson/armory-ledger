@@ -151,6 +151,86 @@ body {
         var(--canvas);
 }
 
+/* Per-user canvas themes. Standard retains the original palette above. */
+.app-page[data-background-theme="powder_stained"] {
+    --canvas: #a19686;
+    --surface: #eee8dc;
+    --text: #25292b;
+    --text-muted: #25292b;
+    --steel: #25292b;
+    --navy: #14223a;
+    --border: #b9ad9b;
+}
+
+.app-page[data-background-theme="powder_stained"].dashboard-page .dashboard-stat,
+.app-page[data-background-theme="powder_stained"].settings-page .operations-card {
+    background: var(--canvas);
+    border-color: #756a5c;
+}
+
+@media (min-width: 701px) {
+    .app-page[data-background-theme="freedom"] { background-attachment: fixed; }
+}
+
+.background-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .8rem;
+    margin: .5rem 0 1rem;
+    padding: .75rem;
+    border: 1px solid var(--border);
+}
+
+.background-options legend { padding: 0 .35rem; font-weight: 700; }
+.background-option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: .65rem;
+    min-width: 0;
+    padding: .65rem;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,.3);
+    cursor: pointer;
+}
+.background-option:has(input:checked) { outline: 2px solid var(--navy); outline-offset: 1px; }
+.background-option input { margin: .15rem 0 0; accent-color: var(--navy); }
+.background-option > span:last-child { display: grid; grid-column: 2; grid-row: 1; gap: .2rem; }
+.background-option input:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
+.background-option small { color: var(--text-muted); }
+.background-preview { grid-column: 1 / -1; display: block; height: 4.25rem; border: 1px solid var(--border); border-radius: 2px; }
+.background-preview-standard { background: radial-gradient(circle at 70% 30%, rgba(24,27,29,.08), transparent 2px), #e8e3d8; }
+.background-preview-powder { background: linear-gradient(rgba(232,227,216,.22),rgba(232,227,216,.22)), url("/static/img/powder-stained-canvas.jpg") center / cover; }
+.background-preview-freedom { background: linear-gradient(rgba(241,237,227,.32), rgba(241,237,227,.32)), url("/static/img/freedom-canvas.jpg") center 42% / cover; }
+@media (max-width: 700px) { .background-options { grid-template-columns: 1fr; } .background-preview { height: 5rem; } }
+.background-dialog {
+    width: min(46rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    margin: auto;
+    padding: clamp(1rem, 4vw, 2rem);
+    border: 1px solid var(--border);
+    border-radius: .25rem;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 18px 55px rgba(21,23,25,.32);
+}
+.background-dialog-fallback {
+    position: fixed;
+    z-index: 1000;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 18px 55px rgba(21,23,25,.32);
+}
+body.background-prompt-fallback-open::after { content: ""; position: fixed; inset: 0; z-index: 999; background: rgba(21,23,25,.68); backdrop-filter: blur(2px); }
+.background-dialog::backdrop { background: rgba(21,23,25,.68); backdrop-filter: blur(2px); }
+.background-dialog h2 { margin-top: 0; color: var(--navy); }
+.background-dialog > p { color: var(--text-muted); }
+.background-dialog .background-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 700px) { .background-dialog .background-options { grid-template-columns: 1fr; } }
+
 .login-shell {
     position: relative;
     z-index: 1;
@@ -351,6 +431,25 @@ body {
         var(--canvas);
 }
 
+/* Keep theme artwork after the shell's background shorthand so it is not reset. */
+.app-page[data-background-theme="powder_stained"] {
+    background-image:
+        linear-gradient(rgba(232, 227, 216, .34), rgba(232, 227, 216, .34)),
+        url("/static/img/powder-stained-canvas.jpg");
+    background-position: center;
+    background-size: cover;
+    background-attachment: scroll;
+}
+
+.app-page[data-background-theme="freedom"] {
+    background-image:
+        linear-gradient(rgba(241, 237, 227, .60), rgba(241, 237, 227, .60)),
+        url("/static/img/freedom-canvas.jpg");
+    background-position: center;
+    background-size: cover;
+    background-attachment: scroll;
+}
+
 .app-header,
 .app-main,
 .app-footer {
@@ -532,6 +631,18 @@ body {
     color: #e2b8b8;
 
     border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@media (min-width: 641px) {
+    .app-page[data-background-theme="freedom"] .app-nav > a,
+    .app-page[data-background-theme="freedom"] .user-menu-button {
+        color: #14223a;
+    }
+
+    .app-page[data-background-theme="freedom"] .app-nav > a:hover,
+    .app-page[data-background-theme="freedom"] .user-menu-button:hover {
+        color: #080f1b;
+    }
 }
 
 

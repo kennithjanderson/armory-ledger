@@ -122,6 +122,23 @@ When a proposal is approved, record the approval context and update the roadmap
 and status together. Preserve the reasoning for superseded decisions rather than
 silently rewriting history.
 
+## User-selected backgrounds — confirmed 2026-11-27
+
+The owner chose three per-user static options: the existing Standard canvas, a
+deeper Powder-stained canvas, and a static textured American flag called Freedom.
+Persist the preference on the local user record and separately record whether a
+choice has been confirmed. Existing users default visually to Standard but are
+prompted once if they have not chosen; signed-out pages default to Standard.
+Keep the flag as a real cloth image rather than a CSS block flag or animation.
+Powder-stained should retain the Standard canvas character, with subtle
+propellant soot, a few punctures and burn/scorch marks; use its existing darker
+tone on Dashboard summary and Settings cards. The theme is presentation-only
+and must not affect inventory or authorization. Maintain legible text, controls,
+and keyboard focus on all options. Put Background, Notifications, and Inventory
+Sharing destinations in a compact Settings navigation row. The one-time theme
+selection is per account and therefore shared across that account's devices.
+This does not include the separately requested guide/tour or accessory work.
+
 ## Shooting Log decisions — implemented 2026-10-12
 
 Source: [shooting-log task](../instructions/shooting-log-activity-types.md).

@@ -83,6 +83,7 @@ async def callback(request: Request):
         "email": email,
         "name": display_name,
         "is_admin": "Armory Admin" in groups,
+        "background_theme": user.background_theme,
     }
 
     popup = request.session.pop("auth_popup", False)

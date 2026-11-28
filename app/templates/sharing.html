@@ -4,6 +4,7 @@
 {% block content %}
 <h1>Inventory sharing</h1>
 <div class="heritage-rule" aria-hidden="true"><span class="rule-blue"></span><span class="rule-ivory"></span><span class="rule-red"></span></div>
+{% set settings_tab = 'sharing' %}{% include "partials/settings_navigation.html" %}
 <p class="sharing-intro">You control access to your inventory. Each invitation is one-way, and access begins only after the recipient accepts.</p>
 <p class="operations-notice">Shared inventory is read-only in this release, including grants marked Read and write. Write access will be enabled in a later development step.</p>
 
@@ -88,5 +89,4 @@
     </div>
     {% else %}<p>No invitations have been sent to you.</p>{% endif %}
 </section>
-<p><a class="record-back" href="/settings">← Settings</a></p>
 {% endblock %}

@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.1.7",
+    "date": null,
+    "added": [
+      "Per-user background choices: Standard canvas, battle-worn Powder-stained canvas with soot, punctures and scorch marks, and a static textured American flag, with a one-time dashboard prompt until a choice is saved."
+    ],
+    "improved": [
+      "Settings are organized into Background, Notifications, and Inventory Sharing tabs; Dashboard and Settings cards reflect the selected Powder-stained palette."
+    ],
+    "fixed": [],
+    "upgrade_notes": [
+      "Existing accounts default visually to Standard and are prompted to confirm a background once."
+    ]
+  },
+  {
     "version": "0.1.6",
     "date": "2026-11-12",
     "added": [

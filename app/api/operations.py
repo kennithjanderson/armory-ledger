@@ -184,9 +184,31 @@ def notifications(request: Request,user=Depends(get_current_user)):
 
 @user_routes.get('/settings')
 def settings_page(request: Request,user=Depends(get_current_user)):
+    tab = request.query_params.get('tab', 'notifications')
+    if tab not in {'background', 'notifications'}:
+        tab = 'notifications'
     return templates.TemplateResponse(request=request,name='settings.html',context={
         'app_name':settings.app_name,'app_version':settings.app_version,'current_user':user,
-        'is_admin':user.is_admin,'csrf_token':csrf_token(request)})
+        'is_admin':user.is_admin,'csrf_token':csrf_token(request),'settings_tab':tab})
+
+
+@user_routes.put('/api/settings/background',dependencies=[Depends(require_csrf)])
+def save_background(
+    request: Request,
+    payload: dict,
+    user=Depends(get_current_user),
+    db=Depends(get_db),
+):
+    theme = payload.get('theme')
+    if not isinstance(theme, str) or theme not in {'standard', 'powder_stained', 'freedom'}:
+        raise HTTPException(422, 'Choose a valid background theme')
+    user.background_theme = theme
+    user.background_theme_selected = True
+    db.commit()
+    session_user = request.session.get('user')
+    if isinstance(session_user, dict):
+        session_user['background_theme'] = theme
+    return {'success': True, 'theme': theme}
 
 
 @user_routes.get('/api/notifications')

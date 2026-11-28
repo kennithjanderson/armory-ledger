@@ -464,10 +464,19 @@ class OperationsTests(unittest.TestCase):
 
     def test_settings_page_and_notification_preferences_are_authenticated_and_user_owned(self):
         api=load('operations_api_settings','app/api/operations.py')
-        request=SimpleNamespace(session={})
         with patch.object(api,'csrf_token',return_value='csrf'),patch.object(api.templates,'TemplateResponse',return_value='rendered') as render:
+            request=SimpleNamespace(session={},query_params={})
             self.assertEqual(api.settings_page(request,self.ordinary),'rendered')
         self.assertEqual(render.call_args.kwargs['name'],'settings.html')
+        self.assertEqual(render.call_args.kwargs['context']['settings_tab'],'notifications')
+        with patch.object(api,'csrf_token',return_value='csrf'),patch.object(api.templates,'TemplateResponse',return_value='rendered') as render:
+            request=SimpleNamespace(session={},query_params={'tab':'background'})
+            self.assertEqual(api.settings_page(request,self.ordinary),'rendered')
+        self.assertEqual(render.call_args.kwargs['context']['settings_tab'],'background')
+        with patch.object(api,'csrf_token',return_value='csrf'),patch.object(api.templates,'TemplateResponse',return_value='rendered') as render:
+            request=SimpleNamespace(session={},query_params={'tab':'unknown'})
+            self.assertEqual(api.settings_page(request,self.ordinary),'rendered')
+        self.assertEqual(render.call_args.kwargs['context']['settings_tab'],'notifications')
         self.assertTrue(any(dependency.dependency is api.get_current_user for dependency in api.user_routes.dependencies))
 
         payload={'ammo_notifications_in_app':True,'ammo_notifications_email':True}
@@ -501,6 +510,27 @@ class OperationsTests(unittest.TestCase):
 
         dependency=api.preferences.__defaults__[0]
         self.assertIs(dependency.dependency,api.get_current_user)
+
+    def test_background_preference_is_validated_user_owned_and_csrf_protected(self):
+        api=load('operations_api_background','app/api/operations.py')
+        request=SimpleNamespace(session={'user':{'background_theme':'standard'}})
+        with self.factory() as db:
+            ordinary=db.get(User,self.ordinary.id)
+            admin=db.get(User,self.admin.id)
+            response=api.save_background(request,{'theme':'powder_stained'},ordinary,db)
+            self.assertEqual(response,{'success':True,'theme':'powder_stained'})
+            self.assertEqual(ordinary.background_theme,'powder_stained')
+            self.assertTrue(ordinary.background_theme_selected)
+            self.assertEqual(request.session['user']['background_theme'],'powder_stained')
+            self.assertEqual(admin.background_theme,'standard')
+            with self.assertRaises(api.HTTPException) as error:
+                api.save_background(request,{'theme':'unknown'},ordinary,db)
+            self.assertEqual(error.exception.status_code,422)
+            self.assertEqual(ordinary.background_theme,'powder_stained')
+
+        route=next(route for route in api.user_routes.routes if route.path=='/api/settings/background')
+        self.assertTrue(any(dependency.dependency is api.require_csrf for dependency in route.dependencies))
+        self.assertTrue(any(dependency.dependency is api.get_current_user for dependency in api.user_routes.dependencies))
 
     def test_restore_notice_survives_database_replacement_via_catalogue_queue(self):
         with self.factory() as db:

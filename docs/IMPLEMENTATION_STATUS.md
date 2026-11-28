@@ -1,5 +1,35 @@
 # Armory Ledger Implementation Status
 
+## Owner-accepted — v0.1.7-dev.1 user-selectable backgrounds (2026-11-27)
+
+The development branch adds a per-user Settings picker for Standard,
+Powder-stained, and Freedom backgrounds, plus a one-time modal on the dashboard
+for accounts without a confirmed choice. The selection is saved through a
+CSRF-protected endpoint. Settings now has Background, Notifications, and
+Inventory Sharing navigation. Authenticated About and Changelog pages follow
+the saved choice; signed-out pages use Standard. Prompt state is per account
+and shared across devices. Powder-stained uses canvas artwork with soot,
+punctures, and scorch marks, and its darker tone appears on Dashboard summary
+and Settings cards.
+
+Revision `c8149f20a67b` adds constrained `users.background_theme`;
+`9a8f30d1c2e7` adds `users.background_theme_selected` and preserves existing
+non-Standard choices as confirmed. Both are applied; the development database
+reports head `9a8f30d1c2e7` and the app is healthy on v0.1.7. Python AST parsing,
+Jinja syntax parsing, changelog JSON parsing, JavaScript syntax checking, and
+`git diff --check` pass. The owner confirmed the Powder-stained background in
+the browser after the CSS background-order fix and development rebuild on
+2026-11-27. The desktop-only Freedom navigation contrast adjustment is included
+in the current rebuilt development image; direct browser confirmation of that
+minor contrast change is still pending. No new automated tests were added or
+run for the visual changes. This background-picker checkpoint is complete by
+owner acceptance; remaining v0.1.7 work is listed in the roadmap.
+
+The owner confirmed the remaining v0.1.7 order: Dev.2 included accessory entry
+with firearm add/edit, Dev.3 firearm transfer, and Dev.4 a help guide and optional
+tour. Dev.2 should keep “included with” acquisition provenance distinct from an
+accessory's current status or location; the detailed scope is in the roadmap.
+
 ## Verified — v0.1.6-dev.3 shotgun ammunition (2026-11-05)
 
 Shotgun ammunition is implemented in the development working tree. Ammunition

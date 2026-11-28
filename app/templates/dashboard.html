@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}Dashboard | {{ app_name }}{% endblock %}
+{% block body_class %} dashboard-page{% endblock %}
 
 {% block content %}
 
@@ -63,4 +64,19 @@
     </a>
 </section>
 
+{% if show_background_prompt %}
+<dialog id="background-prompt" class="background-dialog" aria-labelledby="background-prompt-title" aria-describedby="background-prompt-description">
+    <h2 id="background-prompt-title">Choose your background</h2>
+    <p id="background-prompt-description">Pick a canvas style for your Armory Ledger pages. Your choice applies across devices and can be changed later in Settings.</p>
+    <form id="background-prompt-form" data-background-form data-prompt-form data-csrf-token="{{ csrf_token }}" data-saved-theme="{{ current_user.background_theme }}">
+        {% set background_current_theme = current_user.background_theme %}
+        {% set background_input_name = 'theme' %}
+        {% include "partials/background_options.html" %}
+        <div class="operations-actions"><button class="button-primary" type="submit">Save selection and continue</button><span id="background-prompt-result" class="operation-message" role="status" aria-live="polite"></span></div>
+    </form>
+</dialog>
+{% endif %}
+
 {% endblock %}
+
+{% block head %}{% if show_background_prompt %}<script src="{{ url_for('static', path='/js/background-preferences.js') }}?v={{ app_version }}" defer></script>{% endif %}{% endblock %}

@@ -1,0 +1,5 @@
+<nav class="admin-links" aria-label="Settings">
+    <a href="/settings?tab=background" class="button-secondary button-link" {% if request.url.path == '/settings' and settings_tab == 'background' %}aria-current="page"{% endif %}>Background</a>
+    <a href="/settings?tab=notifications" class="button-secondary button-link" {% if request.url.path == '/settings' and settings_tab == 'notifications' %}aria-current="page"{% endif %}>Notifications</a>
+    <a href="/sharing" class="button-secondary button-link" {% if request.url.path == '/sharing' %}aria-current="page"{% endif %}>Inventory Sharing</a>
+</nav>

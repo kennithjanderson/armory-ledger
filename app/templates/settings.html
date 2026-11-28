@@ -1,15 +1,23 @@
 {% extends "base.html" %}
 {% block title %}Settings · {{ app_name }}{% endblock %}
+{% block body_class %} settings-page{% endblock %}
 {% block content %}
 <h1>Settings</h1>
 <div class="heritage-rule" aria-hidden="true"><span class="rule-blue"></span><span class="rule-ivory"></span><span class="rule-red"></span></div>
+{% include "partials/settings_navigation.html" %}
 
-<section class="operations-card" aria-labelledby="sharing-settings-heading">
-    <h2 id="sharing-settings-heading">Inventory sharing</h2>
-    <p>Invite another Armory Ledger user and choose which sections they can view or edit. They must accept before any access is granted.</p>
-    <a class="button-primary button-link" href="/sharing">Manage inventory sharing</a>
+{% if settings_tab == 'background' %}
+<section class="operations-card" aria-labelledby="background-settings-heading">
+    <h2 id="background-settings-heading">Background</h2>
+    <p>Choose the canvas shown behind your pages. This setting applies to your account across devices.</p>
+    <form id="background-preferences" data-background-form data-csrf-token="{{ csrf_token }}" data-saved-theme="{{ current_user.background_theme }}">
+        {% set background_current_theme = current_user.background_theme %}
+        {% set background_input_name = 'theme' %}
+        {% include "partials/background_options.html" %}
+        <div class="operations-actions"><button class="button-primary" type="submit">Save background</button><span id="background-result" class="operation-message" role="status" aria-live="polite"></span></div>
+    </form>
 </section>
-
+{% else %}
 <section class="operations-card" aria-labelledby="notification-settings-heading">
     <h2 id="notification-settings-heading">Notification settings</h2>
     <form id="notification-preferences" class="operations-form">
@@ -37,4 +45,6 @@
     </form>
     <p><a class="record-back" href="/notifications">View notification history →</a></p>
 </section>
+{% endif %}
 {% endblock %}
+{% block head %}{% if settings_tab == 'background' %}<script src="{{ url_for('static', path='/js/background-preferences.js') }}?v={{ app_version }}" defer></script>{% endif %}{% endblock %}

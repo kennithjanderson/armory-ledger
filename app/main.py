@@ -22,6 +22,7 @@ from app.api.sharing import router as sharing_router
 
 from app.core.admin_access import AdminAccessMiddleware
 from app.core.maintenance import MaintenanceMiddleware
+from app.core.csrf import csrf_token
 from app.services.worker import lifespan
 from app.api.operations import admin as operations_router, user_routes as notifications_router
 from app.core.config import settings
@@ -175,6 +176,8 @@ async def dashboard(
             "rounds_on_hand": rounds_on_hand,
             "accessory_count": accessory_count,
             "range_session_count": range_session_count,
+            "show_background_prompt": not current_user.background_theme_selected,
+            "csrf_token": csrf_token(request),
         },
     )
 

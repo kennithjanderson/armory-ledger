@@ -13,7 +13,8 @@ def changelog(request: Request):
     session_user = request.session.get("user")
     # OIDC sessions store "name"; the shared navigation expects display_name.
     current_user = (
-        {"display_name": session_user.get("name", "")}
+        {"display_name": session_user.get("name", ""),
+         "background_theme": session_user.get("background_theme", "standard")}
         if session_user else None
     )
     return templates.TemplateResponse(

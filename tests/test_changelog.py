@@ -20,16 +20,18 @@ ROOT = Path(__file__).resolve().parents[1]
 class ChangelogTests(unittest.TestCase):
     def test_source_order_release_date_and_missing_metadata(self):
         records = load_changelog()
-        self.assertEqual([r['version'] for r in records], ['0.1.6','0.1.5','0.1.4','0.1.3','0.1.2','0.1.1','0.1.0'])
+        self.assertEqual([r['version'] for r in records], ['0.1.7','0.1.6','0.1.5','0.1.4','0.1.3','0.1.2','0.1.1','0.1.0'])
         self.assertFalse(records[0]['unreleased'])
-        self.assertEqual(records[0]['date'].isoformat(), '2026-11-12')
-        self.assertEqual(sum(r['version']=='0.1.4' for r in records), 1)
+        self.assertIsNone(records[0]['date'])
         self.assertFalse(records[1]['unreleased'])
-        self.assertEqual(records[1]['date'].isoformat(), '2026-10-28')
+        self.assertEqual(records[1]['date'].isoformat(), '2026-11-12')
+        self.assertEqual(sum(r['version']=='0.1.4' for r in records), 1)
         self.assertFalse(records[2]['unreleased'])
-        self.assertEqual(records[2]['date'].isoformat(), '2026-10-20')
+        self.assertEqual(records[2]['date'].isoformat(), '2026-10-28')
         self.assertFalse(records[3]['unreleased'])
-        self.assertEqual(records[3]['date'].isoformat(), '2026-10-15')
+        self.assertEqual(records[3]['date'].isoformat(), '2026-10-20')
+        self.assertFalse(records[4]['unreleased'])
+        self.assertEqual(records[4]['date'].isoformat(), '2026-10-15')
         with TemporaryDirectory() as folder:
             path=Path(folder)/'notes.json'
             self.assertEqual(load_changelog(path),[])
@@ -130,7 +132,7 @@ class ChangelogTests(unittest.TestCase):
         with patch.object(module,'load_changelog',return_value=malicious):
             html=asyncio.run(request()).text
         self.assertIn('&lt;script&gt;',html);self.assertNotIn('<script>alert(1)',html)
-        self.assertNotIn('href="javascript:',html);self.assertIn('Release date not recorded.',html)
+        self.assertNotIn('href="javascript:',html);self.assertNotIn('Release date not recorded.',html)
         with patch.object(module,'load_changelog',return_value=[]):
             self.assertIn('Release notes are not available yet.',asyncio.run(request()).text)
         main=(ROOT/'app/main.py').read_text()

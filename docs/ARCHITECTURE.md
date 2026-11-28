@@ -1,14 +1,16 @@
 # Armory Ledger Architecture
 
-Baseline reviewed: 2026-11-05 against the v0.1.6-dev.3 working tree on
-`develop/v0.1.6`, based on the completed dev.2 commit
-`e69746116568a50976c231486a61c51d70501338`. The last verified development
-database head is `12ef7a4b9c31`, applied during the 2026-10-27 development
-rebuild. Proposed revision `b61a4e70c2d9` is present in source but has not been
-applied. This describes development source and verified database state, not any
-production deployment. See
+Baseline reviewed: 2026-11-27 against the v0.1.7 development working tree on
+`develop/v0.1.7`, based on `b98f1d6c1a8b86acc1d9102ea7136025401464f5`. The
+development database is at Alembic head `9a8f30d1c2e7`, verified after the
+2026-11-27 rebuild. This describes development source and verified database
+state, not any production deployment. See
 [implementation status](IMPLEMENTATION_STATUS.md),
 [decisions](DECISIONS.md), and [roadmap](ROADMAP.md) for limitations and plans.
+
+The per-user background picker is v0.1.7 development source reviewed
+2026-11-27; revisions `c8149f20a67b` and `9a8f30d1c2e7` are applied in the
+development database only.
 
 ## System overview
 
@@ -70,6 +72,7 @@ paths commit explicitly, with rollback handling in many services.
 | `/accessories/*` | Owner list/create/detail/edit and manufacturer lookup/create; separate accepted shared read-only records/details |
 | `/range/*` | Owner session list/create/detail/edit; accepted shared read-only Shooting Log list/details |
 | `/sharing`, `/api/shares/*`, `/api/sharing-invitations/*` | Authenticated share invitation and section-grant management |
+| `/settings?tab=*`, `/api/settings/background` | Authenticated Background and Notifications settings tabs; Inventory Sharing links to its management page |
 | `/reference/calibers` | Authenticated shared caliber creation |
 | `/admin*` | Admin landing, account identities, references, manufacturer/caliber alias and canonical-name management, announcement management |
 | `/about` | Authenticated About / Privacy page |
@@ -149,7 +152,7 @@ timestamps, and JSONB for audit changes.
 
 | Domain | Main relationships |
 | --- | --- |
-| Identity | `User` owns private inventory and is referenced as audit actor/announcement author |
+| Identity | `User` owns private inventory, is referenced as audit actor/announcement author, and stores the selected background theme |
 | Shared manufacturers | `Organization` has an optional one-to-one `ManufacturerProfile`; aliases point to organizations; administrator alias and canonical-name changes have actor-attributed audit trails; typed organization relationships connect two organizations |
 | Shared calibers | `CaliberAlias` points to `Caliber`; firearms and ammunition products reference calibers; alias changes have an actor-attributed trail, while canonical-name audit records store reference type/UUID, actor and old/new labels |
 | Firearms | `Firearm` references owner, optional manufacturer organization, optional caliber |
@@ -159,6 +162,28 @@ timestamps, and JSONB for audit changes.
 | Auditing | `AuditEvent` references owner and actor; entity UUID/type are generic, without an entity-table FK |
 | Sharing foundation | `InventoryShare` links an owner to an optional recipient UUID and email snapshot; `InventoryShareAuditEvent` records invitation/grant changes. Each record carries separate Firearms, Ammunition, Accessories and Shooting Log access levels. |
 | Announcements | `Announcement` references creator/updater users and a scheduled time window |
+
+## User-selected backgrounds (v0.1.7 development)
+
+Each local `User` has a constrained `background_theme` value: `standard`,
+`powder_stained`, or `freedom`, plus `background_theme_selected` to distinguish
+the default appearance from a confirmed choice. Both fields are user-scoped.
+The theme defaults to `standard`; the selected flag defaults to false, so
+existing users who have not confirmed a choice receive a dashboard prompt once.
+The authenticated Settings page allows the user to preview a choice and save
+it through the CSRF-protected
+`PUT /api/settings/background` route; server validation and a database check
+constraint accept only the three supported values. This preference does not
+change inventory, sharing, or authorization data.
+
+The shared shell applies the theme through a body data attribute. Standard
+retains the existing palette, Powder-stained uses a canvas image with soot,
+small punctures, and scorched edges plus darker Dashboard and Settings cards,
+and Freedom uses a static, optimized fabric image with a light overlay for
+readable content.
+Signed-in About and Changelog pages use the theme from the signed session;
+signed-out pages use Standard. Revision `c8149f20a67b` adds the theme and
+`9a8f30d1c2e7` adds explicit selection state. Both are applied in development.
 
 ### Firearms and accessories
 

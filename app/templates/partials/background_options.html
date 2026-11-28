@@ -1,0 +1,15 @@
+{% set selected_theme = background_current_theme|default('standard') %}
+<fieldset class="background-options">
+    <legend>Background style</legend>
+    {% for value, label, description, preview_class in [
+        ('standard', 'Standard', 'Original canvas and colors', 'background-preview-standard'),
+        ('powder_stained', 'Powder-stained', 'Soot, punctures, and scorch marks', 'background-preview-powder'),
+        ('freedom', 'Freedom', 'Textured American flag', 'background-preview-freedom')
+    ] %}
+    <label class="background-option">
+        <input type="radio" name="{{ background_input_name|default('theme') }}" value="{{ value }}" {% if selected_theme == value %}checked{% endif %}>
+        <span class="background-preview {{ preview_class }}" aria-hidden="true"></span>
+        <span><strong>{{ label }}</strong><small>{{ description }}</small></span>
+    </label>
+    {% endfor %}
+</fieldset>

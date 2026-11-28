@@ -12,7 +12,9 @@ router = APIRouter()
 @router.get("/about")
 def about(request: Request):
     session_user = request.session.get("user")
-    current_user = {"display_name": session_user.get("name", "")} if session_user else None
+    current_user = ({"display_name": session_user.get("name", ""),
+                     "background_theme": session_user.get("background_theme", "standard")}
+                    if session_user else None)
     return templates.TemplateResponse(
         request=request, name="about.html",
         context={

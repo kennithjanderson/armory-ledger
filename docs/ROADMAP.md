@@ -434,16 +434,48 @@ Shooting Log selection, and manufacturer matching after typing two characters
 on 2026-11-05. The feature checkpoint is complete as
 `bd49ad24b2f4d11adf8674dbebe461d72b977c42`.
 
-### v0.1.7 accessory management and inventory transfers — planned
+### v0.1.7 development sequence
 
 On 2026-11-09, the owner assigned accessory improvements and transfer workflows
 to v0.1.7. On 2026-11-11, the owner also assigned user-selectable backgrounds to
 this release. This carries forward the existing user-to-user inventory transfer
 and transfer-request notification work, and adds firearm accessory acquisition,
-compatibility, bundle handling, and visual customization. Detailed design and
-implementation remain pending.
+compatibility, bundle handling, and visual customization. The owner confirmed
+the following checkpoint order on 2026-11-27: Dev.1 backgrounds (complete),
+Dev.2 included accessories during firearm entry, Dev.3 firearm transfers, and
+Dev.4 help guide and optional tour. Transfer and accessory data-model details
+remain to be designed before implementation.
 
-#### Accessory acquisition and compatibility
+#### v0.1.7-dev.2 — Add included accessories while adding firearms (next)
+
+When creating a firearm, allow the owner to add accessories supplied with it as
+separate accessory records. Make the same workflow available when editing a
+firearm, with clear controls to add records without duplicating existing ones.
+Accessory records remain ordinary owner-owned inventory and appear on the
+Accessories page. Record which firearm they were included with, and present that
+provenance there.
+
+Rename the Accessories form's **Current Location** label to **Current Status**.
+Retain the existing choices for not recorded, installed on a firearm, and stored
+at a location, and add **Included with firearm** with a firearm selector. Keep
+acquisition provenance distinct from current status/location: an accessory may
+have been included with a firearm and later be stored separately. The selector
+for inclusion must not imply that the accessory is installed. Preserve current
+owner checks and validate that every selected firearm belongs to the accessory
+owner. Define the additive form fields and migration before implementation; do
+not silently convert existing firearm/location data.
+
+#### v0.1.7-dev.3 — Firearm transfer
+
+Implement an owner-controlled firearm transfer workflow, including transfer
+requests and recipient acceptance, cancellation, and notifications. Preserve
+ownership isolation and audit/history. Decide how accessory compatibility and
+included-with provenance affect transfer choices; allow the owner to choose
+which associated accessories move and which remain. A compatibility link alone
+must not transfer an accessory. Define atomic ownership changes, quantity splits,
+failure recovery, and interaction with existing read-only sharing before coding.
+
+#### Accessory compatibility design (supports Dev.2/Dev.3)
 
 Today an accessory can be linked to one firearm as installed, or given a storage
 location; it cannot represent compatibility with several firearms independently
@@ -453,10 +485,8 @@ firearm.
 
 Planned behavior:
 
-- When adding a firearm, optionally add its included accessories as separate
-  owned accessory records. Identify their provenance in the accessory record,
-  such as “Included with Canik Mete SFT.” A hard case may be tracked when useful;
-  routine items such as cleaning brushes need not be recorded.
+- A hard case may be tracked when useful; routine items such as cleaning brushes
+  need not be recorded.
 - Track compatibility as a relationship to one or more firearm records. For
   example, one magazine can be compatible with both a Bushmaster M4 and an
   AD15. Compatibility must not imply that an accessory is installed on a
@@ -477,9 +507,21 @@ inventory history atomically. Define transfer acceptance, cancellation, and the
 relationship to existing sharing grants. This work does not specify shared write
 access or alter v0.1.6 read-only sharing.
 
-#### User-selectable backgrounds
+#### User-selectable backgrounds — v0.1.7-dev.1 complete by owner acceptance
 
-The owner requests a per-user choice between three static background options:
+The selected design and confirmation state are stored per user. Existing users
+see Standard until they confirm a choice in a one-time dashboard dialog;
+signed-out pages retain Standard. Settings has Background, Notifications, and
+Inventory Sharing navigation. The picker supports preview/save, a Powder-stained
+canvas texture with soot, punctures, and scorch marks plus darker
+Dashboard/Settings cards, and a static optimized fabric image for Freedom.
+Revisions `c8149f20a67b` and `9a8f30d1c2e7` are applied in the development
+database. The owner confirmed the Powder-stained canvas in the browser after the
+background CSS fix and development rebuild on 2026-11-27. A desktop-only Freedom
+navigation contrast adjustment is included in the current development image;
+direct visual confirmation of that last minor adjustment remains pending.
+
+The owner selected a per-user choice between three static background options:
 
 - **Standard:** keep the existing canvas background and colors as they are.
 - **Powder-stained:** use a deeper, darker canvas palette inspired by powder
@@ -491,11 +533,10 @@ The owner requests a per-user choice between three static background options:
 The visual reference is a close view of sewn flag fabric: visible stitching,
 deep natural folds, soft highlights and shadows, and dark navy, ivory, and rich
 red cloth. Use that photographic fabric treatment as the art direction for the
-Freedom option. Before implementation, decide how the per-user selection is
-stored and applied, and ensure text, controls, and focus indicators remain
-legible on all three backgrounds.
+Freedom option, and ensure text, controls, and focus indicators remain legible
+on all three backgrounds.
 
-#### In-app help guide and optional tour
+#### v0.1.7-dev.4 — In-app help guide and optional tour
 
 On 2026-11-25, the owner requested a first-use guide for people who are new to
 an installation. Provide a concise, task-focused Help & Getting Started guide

@@ -1,5 +1,25 @@
 # Armory Ledger Decisions
 
+## Help guide and optional tour — confirmed 2026-11-29
+
+The self-paced Help & Getting Started guide is available to authenticated users
+at `/help`, linked from the user menu, mobile navigation, and signed-in footer.
+It explains common tasks with current UI screenshots. Screenshots are captured
+from a disposable test installation populated only with invented records and
+the requested sample display name “Al Capone”; do not use an actual user's
+records.
+
+The tour is optional, user-launched from Help, skippable, and replayable. Since
+it is never forced, do not add a per-user completion/dismissal database field.
+The owner reviewed and accepted the guide on 2026-11-29. The tour uses the
+user's existing authenticated session, is read-only, and visits only Dashboard,
+Firearms, Ammunition, Accessories, and Shooting Log. Inventory pages use the
+user's normal accepted-sharing permissions, so only sections and read-only
+fields already granted and accepted are visible. The tour does not navigate to
+shared detail pages or expand shared-owner sections. It does not visit sharing
+or admin pages, or expose admin-only settings, navigation, or status details.
+Progress is carried in the tour URL only; no account completion state is stored.
+
 Reviewed 2026-10-27 against the v0.1.6-dev.1 source on `develop/v0.1.6`,
 initialized from `acb8b3a`. This is a decision register,
 not a claim that every implementation detail was previously approved in a

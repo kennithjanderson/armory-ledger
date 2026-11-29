@@ -63,7 +63,7 @@
                 <a href="/accessories">Accessories</a>
                 <a href="/range">Shooting Log</a>
 
-                <div class="notification-bell">
+                {% if request.query_params.get('tour') != '1' %}<div class="notification-bell">
                     <button type="button" id="notification-toggle" class="notification-toggle" aria-label="Notifications, 0 unread" aria-expanded="false" aria-controls="notification-panel">
                         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
                     </button>
@@ -75,7 +75,7 @@
                             <a href="/settings">Settings</a>
                         </div>
                     </section>
-                </div>
+                </div>{% endif %}
 
                 <div class="user-menu">
                     <button
@@ -91,13 +91,14 @@
                     <div class="user-dropdown" id="user-dropdown">
                         <a href="/sharing">Inventory sharing</a>
                         <a href="/transfers">Transfers</a>
+                        <a href="/help">Help &amp; getting started</a>
                         <a href="/settings">Settings</a>
-                        {% if is_admin %}<a href="/admin">Administration</a>{% endif %}
+                        {% if is_admin and request.query_params.get('tour') != '1' %}<a href="/admin">Administration</a>{% endif %}
                         <a href="/auth/logout">Logout</a>
                     </div>
                 </div>
             </nav>
-            <script src="{{ url_for('static', path='/js/notifications.js') }}?v={{ app_version }}" defer></script>
+            {% if request.query_params.get('tour') != '1' %}<script src="{{ url_for('static', path='/js/notifications.js') }}?v={{ app_version }}" defer></script>{% endif %}
 
             <button
                 class="mobile-menu-button"
@@ -125,10 +126,11 @@
             <a href="/range">Shooting Log</a>
             <a href="/sharing">Inventory sharing</a>
             <a href="/transfers">Transfers</a>
-            <a href="/notifications" id="mobile-notifications-link">Notifications</a>
+            {% if request.query_params.get('tour') != '1' %}<a href="/notifications" id="mobile-notifications-link">Notifications</a>{% endif %}
+            <a href="/help">Help &amp; getting started</a>
 
             <a href="/settings">Settings</a>
-            {% if is_admin %}<a href="/admin">Administration</a>{% endif %}
+            {% if is_admin and request.query_params.get('tour') != '1' %}<a href="/admin">Administration</a>{% endif %}
             <a href="/auth/logout">Logout</a>
         </div>
         {% endif %}
@@ -146,6 +148,7 @@
             PRIVATE &bull; SELF-HOSTED
             <a href="/about">About / Privacy</a>
             <a href="/changelog">Changelog</a>
+            {% if current_user %}<a href="/help">Help &amp; getting started</a>{% endif %}
         </span>
 
         <span
@@ -154,7 +157,7 @@
             aria-label="Local date and time"
         ></span>
 
-        {% if current_user and current_user.is_admin %}
+        {% if current_user and current_user.is_admin and request.query_params.get('tour') != '1' %}
         <span class="admin-status-popover">
             <button
                 id="system-status"
@@ -190,5 +193,6 @@
     src="{{ url_for('static', path='/js/armory.js') }}?v={{ app_version }}"
     defer
 ></script>
+{% if current_user %}<script src="{{ url_for('static', path='/js/guided-tour.js') }}?v={{ app_version }}" defer></script>{% endif %}
 </body>
 </html>

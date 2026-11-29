@@ -5,6 +5,9 @@ firearms, ammunition, accessories, and range activity. Each installation is
 operated by its owner, who controls its application data, infrastructure, and
 backups.
 
+![Armory Ledger dashboard with fictional demonstration data](app/static/img/help-guide/dashboard.png)
+*The screenshot uses fictional sample records.*
+
 ## Features
 
 Armory Ledger includes:
@@ -29,7 +32,9 @@ Armory Ledger includes:
 
 See the [changelog](app/content/changelog.json) and
 [v0.1.4 operations guide](docs/V0.1.4-OPERATIONS.md) for release details and
-recovery behavior.
+recovery behavior. After signing in, open **Help & Getting Started** from the
+user menu for a visual guide to common tasks and an optional, read-only tour of
+the main inventory sections.
 
 ## Requirements
 
@@ -155,5 +160,6 @@ protected off-host copy of important archives and the matching encryption key.
 - [Architecture](docs/ARCHITECTURE.md)
 - [Security policy](SECURITY.md)
 - [Backup and recovery operations](docs/V0.1.4-OPERATIONS.md)
+- In-app Help & Getting Started guide (available after signing in)
 - [Maintainer release workflow](docs/RELEASE-WORKFLOW.md)
 - [MIT License](LICENSE)

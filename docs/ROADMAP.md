@@ -600,8 +600,21 @@ Suggested guide steps include adding a firearm, adding ammunition, recording a
 range session, and optionally managing accessories or accepting an inventory
 share. Keep help text generic to any self-hosted installation. Show
 administrator-only guidance only to administrators, and do not use seeded or
-other users' inventory records as tour examples. Decide the guide entry point
-and whether completion/dismissal state is stored per user before implementation.
+other users' inventory records as examples.
+
+The owner confirmed on 2026-11-29 that the self-paced guide comes first and
+reviewed it before tour implementation. The guide is authenticated and
+reachable from the user menu, mobile navigation, and footer. Its screenshots use
+synthetic demonstration data in a disposable test installation, with the sample
+display name “Al Capone”; no application user's records are used. The guide is
+available at any time. The short interactive tour is user-launched and
+replayable, uses the current authenticated session, and is read-only. It visits
+Dashboard, Firearms, Ammunition, Accessories, and Shooting Log. Inventory pages
+use the user's normal accepted-sharing permissions; the tour does not open
+shared-owner sections or navigate to shared detail pages. The tour has no
+sharing or admin steps. It is skippable and non-blocking; no per-user completion
+or dismissal state is stored. The owner accepted Dev.4 after desktop and mobile
+browser review on 2026-11-29.
 
 Firearm maintenance notifications have no assigned release. Live identity-provider
 revocation integration and multi-host operational coordination are not

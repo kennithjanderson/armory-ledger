@@ -2114,6 +2114,93 @@ body.background-prompt-fallback-open::after { content: ""; position: fixed; inse
     text-transform: uppercase;
 }
 
+/* Self-paced Help & Getting Started guide */
+.help-intro,
+.help-guide-step,
+.help-admin-note {
+    margin-bottom: 1.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--navy-muted);
+    background: rgba(241, 237, 227, 0.52);
+}
+
+.help-intro h2,
+.help-guide-copy h2,
+.help-admin-note h2 {
+    margin: 0 0 0.8rem;
+    color: var(--text);
+}
+
+.help-intro p,
+.help-guide-copy p,
+.help-admin-note p {
+    line-height: 1.65;
+}
+
+.help-intro p:last-child,
+.help-guide-copy p:last-of-type,
+.help-admin-note p:last-of-type {
+    margin-bottom: 0;
+}
+
+.help-guide-step {
+    display: grid;
+    grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+    gap: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.help-guide-copy .page-marker,
+.help-admin-note .page-marker {
+    margin: 0 0 0.65rem;
+}
+
+.help-guide-copy h2,
+.help-admin-note h2 {
+    font-size: clamp(1.45rem, 3vw, 2rem);
+}
+
+.help-guide-image {
+    min-width: 0;
+    margin: 0;
+}
+
+.help-guide-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: var(--surface);
+}
+
+.help-guide-image figcaption {
+    margin-top: 0.55rem;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+
+.help-guide-copy .help-action {
+    display: inline-block;
+    margin: 0.8rem 0 0 0.5rem;
+}
+
+.help-guide-step--settings {
+    display: block;
+}
+
+@media (max-width: 760px) {
+    .help-guide-step {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .help-guide-copy .help-action {
+        margin-left: 0;
+    }
+}
+
 
 /* Round totals */
 
@@ -2615,6 +2702,27 @@ body.background-prompt-fallback-open::after { content: ""; position: fixed; inse
 .transfer-total-card > strong { color: var(--navy); font-size: 1.5rem; }
 .transfer-total-card > p { flex: 1 0 100%; margin: 0; color: var(--text-muted); font-size: .85rem; }
 .transfer-choice[data-prefill="true"] { outline: 2px solid var(--navy-muted); }
+
+.help-tour-launch { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; padding: 1rem 1.15rem; border: 1px solid var(--border); border-left: 4px solid var(--navy); background: var(--surface); }
+.help-tour-launch h3 { margin: 0 0 .25rem; color: var(--navy); }
+.help-tour-launch p { margin: 0; color: var(--text-muted); }
+.guided-tour-highlight { outline: 3px solid var(--crimson); outline-offset: .35rem; border-radius: .2rem; scroll-margin: 7rem; }
+.guided-tour-panel { position: fixed; z-index: 120; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); width: min(34rem, calc(100vw - 2rem)); box-sizing: border-box; padding: 1rem 1.1rem; border: 1px solid var(--border); border-top: 4px solid var(--crimson); background: var(--surface); color: var(--text); box-shadow: 0 12px 34px rgba(21,23,25,.28); }
+.guided-tour-panel h2 { margin: 0 0 .45rem; color: var(--navy); font-size: 1.15rem; }
+.guided-tour-panel p { margin: 0; line-height: 1.5; }
+.guided-tour-progress { margin-bottom: .4rem !important; color: var(--crimson); font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.guided-tour-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: .9rem; }
+.guided-tour-actions button { min-height: 2.65rem; padding: .55rem .85rem; border: 1px solid var(--navy); background: var(--navy); color: var(--surface); font: inherit; font-weight: 700; cursor: pointer; }
+.guided-tour-actions button:hover, .guided-tour-actions button:focus-visible { background: var(--navy-muted); }
+.guided-tour-actions .guided-tour-exit { margin-left: auto; border-color: var(--border); background: transparent; color: var(--navy); }
+.guided-tour-actions .guided-tour-exit:hover, .guided-tour-actions .guided-tour-exit:focus-visible { background: var(--canvas); }
+.guided-tour-actions button:focus-visible { outline: 2px solid var(--crimson); outline-offset: 3px; }
+
+@media (max-width: 640px) {
+    .help-tour-launch { align-items: stretch; flex-direction: column; }
+    .help-tour-launch .button-primary { width: 100%; box-sizing: border-box; }
+    .guided-tour-panel { right: max(.6rem, env(safe-area-inset-right)); bottom: max(.6rem, env(safe-area-inset-bottom)); width: calc(100vw - 1.2rem); padding: .85rem; }
+}
 
 @media (max-width: 700px) {
     .transfer-choice,

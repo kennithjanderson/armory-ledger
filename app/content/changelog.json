@@ -6,7 +6,8 @@
       "Per-user background choices: Standard canvas, battle-worn Powder-stained canvas with soot, punctures and scorch marks, and a static textured American flag, with a one-time dashboard prompt until a choice is saved.",
       "Add accessories supplied with a firearm as separate inventory records, including their manufacturer, model, serial number and quantity. Firearm details show included and installed accessories.",
       "Owner-created transfers of firearms, ammunition and accessories to existing accounts, with recipient acceptance, per-item USD prices, and transfer history.",
-      "Firearm returns reactivate the prior owner's original record and preserve its UUID and Shooting Log history; lifetime rounds carry forward across owners."
+      "Firearm returns reactivate the prior owner's original record and preserve its UUID and Shooting Log history; lifetime rounds carry forward across owners.",
+      "An in-app Help & Getting Started guide with screenshots and an optional, read-only tour of the main inventory sections."
     ],
     "improved": [
       "Settings are organized into Background, Notifications, and Inventory Sharing tabs; Dashboard and Settings cards reflect the selected Powder-stained palette.",

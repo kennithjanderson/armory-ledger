@@ -1,9 +1,10 @@
 # Armory Ledger Architecture
 
-Baseline reviewed: 2026-11-27 against the v0.1.7 development working tree on
-`develop/v0.1.7`, based on `b98f1d6c1a8b86acc1d9102ea7136025401464f5`. The
-development database was verified at Alembic head `f62a19d30c84` after the
-owner-authorized 2026-11-27 rebuild. This describes development source and
+Baseline reviewed: 2026-11-29 against the v0.1.7 development working tree on
+`develop/v0.1.7`, based on `ff684e1cb83b38eff5e474c8725aa4caf7711888` plus
+owner-accepted Dev.4 working-tree changes. The development database was verified
+at Alembic head `f62a19d30c84` after the owner-authorized 2026-11-29 rebuild.
+This describes development source and
 verified database state, not any production deployment. See
 [implementation status](IMPLEMENTATION_STATUS.md),
 [decisions](DECISIONS.md), and [roadmap](ROADMAP.md) for limitations and plans.
@@ -79,6 +80,7 @@ paths commit explicitly, with rollback handling in many services.
 | `/sharing`, `/api/shares/*`, `/api/sharing-invitations/*` | Authenticated share invitation and section-grant management |
 | `/transfers`, `/transfers/new`, `/transfers/{id}`, `/api/transfers/*` | Existing-account inventory transfer requests; participant-only views and CSRF-protected create/respond actions |
 | `/settings?tab=*`, `/api/settings/background` | Authenticated Background and Notifications settings tabs; Inventory Sharing links to its management page |
+| `/help` | Authenticated self-paced guide and launch point for the optional guided tour |
 | `/reference/calibers` | Authenticated shared caliber creation |
 | `/admin*` | Admin landing, account identities, references, manufacturer/caliber alias and canonical-name management, announcement management |
 | `/about` | Authenticated About / Privacy page |
@@ -90,13 +92,20 @@ are redirected to login by the application exception handler. The admin guard
 returns JSON authorization failures for mutation requests. FastAPI's default
 OpenAPI/docs endpoints are not explicitly disabled or protected.
 
-`base.html` provides global navigation, announcement banners, and footer
-clock/status/version. Shared partials provide announcements and admin navigation.
+`base.html` provides global navigation, announcement banners, the authenticated
+Help entry, and footer clock/status/version. Shared partials provide
+announcements and admin navigation.
 Domain scripts submit JSON with `fetch`; range forms clone firearm/ammunition
 row templates. New and edit range sessions share `range/new.html` and
 `range-form.js`. `main_templates.py` supplies formatting filters and an
 authenticated announcement context processor using a separate database session.
 Static asset URLs include the application version for cache busting.
+The guided tour follows ordinary authenticated page routes using the existing
+signed session. Inventory list pages keep their normal owner and accepted-share
+projections; shared owner sections remain collapsed unless the user opens one.
+Tour pages omit notification data loading and administrator-only
+navigation/status details. The tour makes no inventory or notification API
+calls, writes no inventory, and has no shared-detail or administration steps.
 
 ## Authentication, authorization, and isolation
 

@@ -1,5 +1,30 @@
 # Armory Ledger Implementation Status
 
+## Owner-accepted — v0.1.7-dev.4 Help Guide and Tour (2026-11-29)
+
+An authenticated `/help` page now provides a self-paced overview of Dashboard,
+Firearms, Ammunition, Shooting Log, Accessories, Inventory Sharing, Transfers,
+and Settings. Admin-only installation guidance is rendered only for Armory
+Admins. The guide is linked from the signed-in user menu, mobile navigation,
+and footer. Its screenshots were captured from a separate disposable Compose
+project with a temporary PostgreSQL database and synthetic Al Capone demo
+records; the development and production databases were not used. The same
+Dashboard image is included in README as an illustrative screenshot.
+
+No schema change was needed. The Help Guide and optional read-only five-step
+tour use normal authenticated routes and the current signed-in session.
+Inventory pages keep normal accepted-sharing projections; shared sections stay
+collapsed unless the user opens them. The tour does not visit shared detail,
+sharing, or admin pages or expose admin-only navigation/status details. Tour
+pages omit notification data loading; the tour makes no inventory or
+notification API calls and stores no per-user tour state. The owner accepted the
+guide and tour after desktop and mobile browser review. Five focused tests pass,
+as do Python AST parsing, JavaScript syntax checking, template parsing for all
+52 pages, and `git diff --check`. Full test discovery was attempted, but the host
+Python lacks the application's FastAPI, SQLAlchemy, and Alembic dependencies;
+22 test modules could not import. The development stack was rebuilt; startup
+migrations completed at the existing head and `/health` reported healthy.
+
 ## Owner-accepted — v0.1.7-dev.3 inventory transfers (2026-11-29)
 
 Owner direction on 2026-11-28 adds two source changes to Dev.3: the Dashboard

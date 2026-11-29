@@ -81,6 +81,24 @@
                 >
             </div>
 
+            <div class="form-field form-field-wide" id="activity-price-fields" hidden>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="activity-price-mode">Price entry</label>
+                        <select id="activity-price-mode" name="price_mode">
+                            <option value="total">Total for this quantity</option>
+                            <option value="per_round">Price per round</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="activity-price-value" id="activity-price-label">Total price (USD)</label>
+                        <input id="activity-price-value" type="number" min="0" max="9999999999.99" step="0.01" inputmode="decimal" placeholder="Optional">
+                        <p class="field-help">Leave blank if unknown. Enter 0.00 for a known free acquisition.</p>
+                        <p class="field-help" id="activity-price-calculation" aria-live="polite"></p>
+                    </div>
+                </div>
+            </div>
+
             <div class="form-field form-field-wide">
                 <label for="notes">Notes</label>
                 <textarea

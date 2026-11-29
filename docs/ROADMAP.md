@@ -444,8 +444,9 @@ compatibility, bundle handling, and visual customization. The owner confirmed
 the following checkpoint order on 2026-11-27: Dev.1 backgrounds (complete),
 Dev.2 included accessories during firearm entry, Dev.3 firearm transfers, and
 Dev.4 help guide and optional tour. Dev.2's inclusion-provenance model and
-owner-validation rules are now defined in source; transfer behavior remains to
-be designed before Dev.3.
+owner-validation rules are implemented and browser-accepted. The transfer
+migration was applied in development, and the owner accepted Dev.3 after the
+rebuild and return-transfer scenario on 2026-11-29. Dev.4 is next.
 
 #### v0.1.7-dev.2 — Add included accessories while adding firearms (owner-accepted)
 
@@ -472,15 +473,59 @@ follow-up public-page theme refresh was confirmed by the owner: signed-in
 About/Privacy and Changelog use the saved theme, and signed-out views use
 Standard. Dev.2 is complete by owner acceptance.
 
-#### v0.1.7-dev.3 — Firearm transfer
+#### v0.1.7-dev.3 — Firearm transfer (owner-accepted)
 
-Implement an owner-controlled firearm transfer workflow, including transfer
-requests and recipient acceptance, cancellation, and notifications. Preserve
-ownership isolation and audit/history. Decide how accessory compatibility and
-included-with provenance affect transfer choices; allow the owner to choose
-which associated accessories move and which remain. A compatibility link alone
-must not transfer an accessory. Define atomic ownership changes, quantity splits,
-failure recovery, and interaction with existing read-only sharing before coding.
+Implement owner-controlled transfers of firearms, ammunition, and accessories
+to an existing Armory Ledger account. The sender selects records, enters an
+email address or exact display name, and sends a request for explicit recipient
+acceptance. An unknown account cannot accept; this workflow does not provision
+OIDC accounts or send invitations. Pending requests do not change inventory;
+acceptance rechecks ownership, firearm/accessory state, and available ammo, then
+commits source and recipient records, ledger entries, notifications and audits
+as one transaction. Recipients can decline; senders can cancel pending requests.
+
+Each transfer item has a USD price. $0.00 means given/transferred and any value
+above $0.00 means sold. Firearms and accessories use a total price per selected
+record/quantity. Ammo supports a total for the selected rounds or a per-round
+price; show the effective per-round amount when a total is entered. Show a
+running bundle total. Ammo balances are debited with the existing Sold/Given
+ledger transaction types and new recipient lots receive matching Acquired
+history. Accessory quantities are splittable: the sender keeps any untransferred
+quantity, with ownership status preserved. The recipient receives only the
+selected amount.
+
+When a firearm is selected, the sender may include any accessory explicitly;
+included-with or installed links help identify the association, but compatibility
+alone does not move an accessory. Transferred accessories link to the recipient's
+firearm only when both are in the accepted bundle. Accessories retained by the
+sender are detached from a firearm that moves. Transfer records are separate
+owner-scoped copies. The recipient firearm starts with the lifetime recorded
+round count from the sender; old Shooting Log events remain in the sender's
+account, while new range records belong to the recipient. Source notes are
+excluded by default; the sender can opt to include them and add a transfer
+message. Transfer notifications are in-app for existing accounts even if SMTP is
+disabled; email is additional when configured.
+
+Owner direction on 2026-11-28: Dashboard firearm totals include only records
+whose current status is `owned`; sold, transferred, decommissioned, and other
+non-owned statuses are excluded. If an accepted transfer returns a firearm to
+a prior owner, follow the exact transfer-item UUID lineage and reactivate that
+owner's earlier firearm record instead of creating a duplicate. Preserve its
+UUID and local history, update the current acquisition date and purchase price,
+carry forward the greatest known lifetime round total without double-counting,
+and show transfer-out/transfer-in history on the firearm detail page. Do not
+match firearms by editable fields such as model or serial number.
+
+Preserve the existing read-only sharing boundary: transfers create new
+recipient-owned records and never grant continuing access to the sender's
+inventory. Audit both sides without exposing either user's unrelated records.
+The migration uses exact Decimal/Numeric prices and refuses a downgrade that
+would erase transfer, inherited-round, or new accessory/ammo purchase-price
+data. Automated tests cover pending/no-mutation, accept/decline/cancel, sale
+versus gift, partial accessories, firearm lifetime rounds, ammunition
+conservation, rollback, stale requests and owner isolation. Dev.3 was
+owner-accepted on 2026-11-29 after the migration, focused regression checks,
+return-transfer scenario, and development browser review.
 
 #### Accessory compatibility design (supports Dev.2/Dev.3)
 

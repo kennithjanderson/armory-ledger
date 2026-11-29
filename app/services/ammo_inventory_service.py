@@ -1,4 +1,5 @@
 from datetime import date, datetime, time, timezone
+from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import case, func, select
@@ -138,6 +139,8 @@ def record_inventory_activity(
     quantity: int,
     occurred_date: date,
     notes: str | None = None,
+    total_price: Decimal | None = None,
+    price_currency: str | None = None,
     audit_context: dict | None = None,
     commit: bool = True,
     notify_transition: bool = True,
@@ -151,6 +154,12 @@ def record_inventory_activity(
 
     if quantity <= 0:
         raise ValueError("Quantity must be greater than zero.")
+    if total_price is not None and total_price < 0:
+        raise ValueError("Price cannot be negative.")
+    if total_price is None:
+        price_currency = None
+    elif price_currency != "USD":
+        raise ValueError("Ammunition acquisition price must be USD.")
 
     physical_on_hand = get_physical_inventory(
         db,
@@ -179,6 +188,8 @@ def record_inventory_activity(
             tzinfo=timezone.utc,
         ),
         notes=notes,
+        total_price=total_price,
+        price_currency=price_currency,
     )
 
     db.add(transaction)
@@ -190,6 +201,8 @@ def record_inventory_activity(
         "quantity": quantity,
         "occurred_date": occurred_date.isoformat(),
         "notes": notes,
+        "total_price": str(total_price) if total_price is not None else None,
+        "price_currency": price_currency,
     }
 
     if audit_context:

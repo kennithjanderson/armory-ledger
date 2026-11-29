@@ -138,6 +138,21 @@
             </div>
 
             <div class="form-field">
+                <label for="acquisition-price-mode">Price entry</label>
+                <select id="acquisition-price-mode" name="price_mode">
+                    <option value="total">Total for this quantity</option>
+                    <option value="per_round">Price per round</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label for="acquisition-price-value" id="acquisition-price-label">Total purchase price (USD)</label>
+                <input id="acquisition-price-value" name="price_value" type="number" min="0" max="9999999999.99" step="0.01" inputmode="decimal" placeholder="Optional">
+                <p class="field-help">Leave blank if unknown. Enter 0.00 for a known free acquisition.</p>
+                <p class="field-help" id="acquisition-price-calculation" aria-live="polite"></p>
+            </div>
+
+            <div class="form-field">
                 <label for="acquired-date">Acquired Date</label>
                 <input
                     id="acquired-date"

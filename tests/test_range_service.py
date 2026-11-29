@@ -5,9 +5,11 @@ These tests exercise service transactions, not PostgreSQL migrations/concurrency
 """
 import unittest
 from datetime import date, datetime, timezone
+import re
 from uuid import uuid4
 
 from sqlalchemy import JSON, MetaData, create_engine, event, select, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
@@ -41,17 +43,35 @@ class RangeServiceTests(unittest.TestCase):
             @event.listens_for(self.engine, "connect")
             def foreign_keys(connection, _):
                 connection.execute("PRAGMA foreign_keys=ON")
+                connection.create_function(
+                    "regexp", 2,
+                    lambda pattern, value: int(
+                        value is not None and re.search(pattern, value) is not None
+                    ),
+                )
 
         # Copy metadata: never modify application models or load a database URL.
         metadata = MetaData()
         for table in Base.metadata.sorted_tables:
             table.to_metadata(metadata)
         if self.engine.dialect.name == "sqlite":
-            metadata.tables["audit_events"].c.changes.type = JSON()
-            metadata.tables["inventory_share_audit_events"].c.changes.type = JSON()
-            for constraint in metadata.tables["firearms"].constraints:
-                if constraint.name == "ck_firearms_purchase_price_currency":
-                    constraint.sqltext = text(str(constraint.sqltext).replace(" ~ ", " REGEXP "))
+            for table in metadata.tables.values():
+                for column in table.columns:
+                    if isinstance(column.type, JSONB):
+                        column.type = JSON()
+                for constraint in list(table.constraints):
+                    if getattr(constraint, "sqltext", None) is not None:
+                        sql = str(constraint.sqltext)
+                        if "__[POSTCOMPILE_" in sql:
+                            # SQLAlchemy renders PostgreSQL enum membership checks
+                            # differently in SQLite's copied synthetic metadata.
+                            table.constraints.remove(constraint)
+                            continue
+                        sql = sql.replace(" ~ ", " REGEXP ")
+                        sql = re.sub(
+                            r"jsonb_typeof\((\w+)\)", r"json_type(\1)", sql
+                        )
+                        constraint.sqltext = text(sql)
         metadata.create_all(self.engine)
         self.db = Session(self.engine, autoflush=False)
         self.addCleanup(self.engine.dispose)

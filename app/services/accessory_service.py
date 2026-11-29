@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import select
@@ -83,6 +84,8 @@ def create_accessory(
     manufacturer_id: UUID | None = None,
     model: str | None = None,
     serial_number: str | None = None,
+    purchase_price: Decimal | None = None,
+    purchase_currency: str | None = None,
     purchase_date: date | None = None,
     purchase_location: str | None = None,
     firearm_id: UUID | None = None,
@@ -103,6 +106,12 @@ def create_accessory(
     purchase_location = _clean_optional(purchase_location)
     storage_location = _clean_optional(storage_location)
     notes = _clean_optional(notes)
+    if purchase_price is not None and purchase_price < 0:
+        raise ValueError("Purchase price cannot be negative.")
+    if purchase_price is None:
+        purchase_currency = None
+    elif purchase_currency != "USD":
+        raise ValueError("Purchase price currency must be USD.")
 
     _validate_location(
         firearm_id=firearm_id,
@@ -136,6 +145,8 @@ def create_accessory(
         manufacturer_id=manufacturer_id,
         model=model,
         serial_number=serial_number,
+        purchase_price=purchase_price,
+        purchase_currency=purchase_currency,
         purchase_date=purchase_date,
         purchase_location=purchase_location,
         firearm_id=firearm_id,
@@ -166,6 +177,8 @@ def update_accessory(
     manufacturer_id: UUID | None = None,
     model: str | None = None,
     serial_number: str | None = None,
+    purchase_price: Decimal | None = None,
+    purchase_currency: str | None = None,
     purchase_date: date | None = None,
     purchase_location: str | None = None,
     firearm_id: UUID | None = None,
@@ -178,6 +191,16 @@ def update_accessory(
         owner_id=owner_id,
         accessory_id=accessory_id,
     )
+    accessory = db.scalar(
+        select(Accessory).where(
+            Accessory.id == accessory_id,
+            Accessory.owner_id == owner_id,
+        ).with_for_update()
+    )
+    if accessory is None:
+        raise LookupError("Accessory not found.")
+    if accessory.ownership_status != "owned":
+        raise ValueError("Sold or given accessories cannot be edited.")
 
     name = name.strip()
 
@@ -192,6 +215,12 @@ def update_accessory(
     purchase_location = _clean_optional(purchase_location)
     storage_location = _clean_optional(storage_location)
     notes = _clean_optional(notes)
+    if purchase_price is not None and purchase_price < 0:
+        raise ValueError("Purchase price cannot be negative.")
+    if purchase_price is None:
+        purchase_currency = None
+    elif purchase_currency != "USD":
+        raise ValueError("Purchase price currency must be USD.")
 
     _validate_location(
         firearm_id=firearm_id,
@@ -226,6 +255,8 @@ def update_accessory(
         "manufacturer_id": manufacturer_id,
         "model": model,
         "serial_number": serial_number,
+        "purchase_price": purchase_price,
+        "purchase_currency": purchase_currency,
         "purchase_date": purchase_date,
         "purchase_location": purchase_location,
         "firearm_id": firearm_id,

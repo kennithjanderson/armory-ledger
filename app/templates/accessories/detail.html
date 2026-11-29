@@ -35,12 +35,15 @@
         </a>
 
         <div class="record-actions">
-            <a
+            {% if accessory.ownership_status == 'owned' %}
+            <a href="/transfers/new?accessory_id={{ accessory.id }}" class="button-secondary button-link">Transfer</a>
+            {% endif %}
+            {% if accessory.ownership_status == 'owned' %}<a
                 href="/accessories/{{ accessory.id }}/edit"
                 class="button-secondary"
             >
                 Edit Accessory
-            </a>
+            </a>{% endif %}
         </div>
     </div>
 
@@ -72,6 +75,11 @@
                 <span class="record-detail-value">
                     {{ accessory.quantity }}
                 </span>
+            </div>
+
+            <div class="record-detail-item">
+                <span class="firearm-detail-label">Ownership Status</span>
+                <span class="record-detail-value">{{ accessory.ownership_status|title }}</span>
             </div>
 
             <div class="record-detail-item">
@@ -115,6 +123,13 @@
 
                 <span class="record-detail-value">
                     {{ accessory.purchase_location if accessory.purchase_location else "Not recorded" }}
+                </span>
+            </div>
+
+            <div class="record-detail-item">
+                <span class="firearm-detail-label">Purchase Price{% if accessory.purchase_currency %} ({{ accessory.purchase_currency }}){% endif %}</span>
+                <span class="record-detail-value">
+                    {% if accessory.purchase_price is not none %}{{ accessory.purchase_price | format_money_amount(accessory.purchase_currency) }}{% else %}Not recorded{% endif %}
                 </span>
             </div>
 

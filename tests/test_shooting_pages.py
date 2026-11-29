@@ -23,6 +23,7 @@ class ShootingPageTests(unittest.TestCase):
         self.firearm = Record(
             id="firearm", manufacturer=None, model="Test", status=FirearmStatus.OWNED,
             firearm_type=FirearmType.UNKNOWN, caliber=None, serial_number=None,
+            inherited_rounds_fired=0,
             manufacture_date_precision=DatePrecision.UNKNOWN,
             obtained_date_precision=DatePrecision.UNKNOWN, purchase_price=None,
             purchase_currency=None, notes=None, created_at=datetime(2026, 10, 1),
@@ -38,7 +39,7 @@ class ShootingPageTests(unittest.TestCase):
             firearm=self.firearm, range_history=history, recorded_rounds=15,
         )
         self.assertIn("Shooting History", html)
-        self.assertIn("Recorded Rounds Fired", html)
+        self.assertIn("Lifetime Rounds Fired", html)
         self.assertIn("<strong>15</strong>", html)
         self.assertIn("Location unspecified", html)
         self.assertIn("Gunport", html)

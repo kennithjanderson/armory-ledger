@@ -28,7 +28,8 @@ the separate disposable-database authorization described below.
 
 `test_range_service.py` calls the actual create/update and inventory services
 using SQLite in memory with foreign keys enabled. A copied test schema uses JSON
-instead of JSONB and SQLite REGEXP instead of PostgreSQL's regex operator.
+instead of JSONB, SQLite REGEXP instead of PostgreSQL's regex operator, and omits
+PostgreSQL enum membership checks that SQLite's DDL compiler cannot reproduce.
 Application metadata is unchanged. This checks owner isolation, caliber rejection,
 historical edits, quantity limits, actual ledger deductions/corrections and rollback.
 It does not verify PostgreSQL-specific types, migrations, concurrency, or HTTP auth.
@@ -78,6 +79,18 @@ firearm references, verifies accessory manufacturer/model/serial values are
 stored by the firearm endpoints, validates ORM relationship disambiguation, and
 parses the affected Jinja forms. It does not replace authenticated HTTP tests or browser
 acceptance, and it does not apply the migration to an application database.
+
+## Inventory transfers and item purchase costs
+
+`test_inventory_transfers.py` uses the synthetic SQLite fixture to exercise
+pending requests without source mutation, participant-only acceptance, firearm
+and accessory record creation, partial accessory quantities, lifetime round
+count carry-forward, ammunition balance conservation and per-item price storage.
+It verifies in-app notices when SMTP is disabled, checks participant/CSRF
+declarations in the router, compiles the new migration to PostgreSQL DDL without
+applying it, and confirms downgrade refuses to erase transfer and purchase
+history. These tests do not apply the migration to PostgreSQL, test transaction
+races there, or replace browser acceptance.
 
 ## Inventory sharing
 

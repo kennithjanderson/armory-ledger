@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Transfers | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="transfer-page">
+<section class="page-heading page-heading--compact">
+    <div class="page-marker">INVENTORY TRANSFERS</div>
+    <h1>Send or receive,<br><span>with a clear record.</span></h1>
+    <p>Review proposed inventory transfers. Inventory changes only after the recipient accepts.</p>
+</section>
+<div class="heritage-rule" aria-hidden="true"><span class="rule-blue"></span><span class="rule-ivory"></span><span class="rule-red"></span></div>
+
+<section class="inventory-section">
+    <div class="inventory-toolbar">
+        <p>Transfer requests</p>
+        <a href="/transfers/new" class="button-primary">Start a Transfer</a>
+    </div>
+    {% if transfers %}
+    <div class="firearm-list">
+        {% for transfer in transfers %}
+        <article class="firearm-card">
+            <div class="firearm-card-main">
+                <div>
+                    <div class="page-marker">{{ transfer.status|title }}</div>
+                    <h2>{% if transfer.sender_id == current_user.id %}Sent to {{ transfer.recipient.display_name }}{% else %}Shared by {{ transfer.sender.display_name }}{% endif %}</h2>
+                    <p>{{ transfer.items|length }} item{% if transfer.items|length != 1 %}s{% endif %} · <span data-local-datetime="{{ transfer.created_at.isoformat() }}">{{ transfer.created_at.strftime("%Y-%m-%d") }}</span></p>
+                </div>
+            </div>
+            <div class="firearm-card-footer"><a href="/transfers/{{ transfer.id }}" class="firearm-view-link">Review transfer →</a></div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="inventory-empty"><h2>No transfer requests yet.</h2><p>Start a transfer to send selected inventory to an existing Armory Ledger user.</p></div>
+    {% endif %}
+</section>
+</div>
+{% endblock %}

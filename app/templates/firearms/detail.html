@@ -38,12 +38,15 @@
         </a>
 
         <div class="record-actions">
-            <a
+            {% if firearm.status.value == 'owned' %}
+            <a href="/transfers/new?firearm_id={{ firearm.id }}" class="button-secondary button-link">Transfer</a>
+            {% endif %}
+            {% if not transfer_locked %}<a
                 href="/firearms/{{ firearm.id }}/edit"
                 class="button-secondary"
             >
                 Edit Firearm
-            </a>
+            </a>{% endif %}
         </div>
     </div>
 
@@ -247,11 +250,44 @@
         <div class="record-detail-header">
             <div>
                 <div class="page-marker">ACTIVITY</div>
+                <h2>Transfer History</h2>
+            </div>
+        </div>
+
+        {% if firearm_transfer_history %}
+        <div class="record-detail-grid">
+            {% for transfer in firearm_transfer_history %}
+            <div class="record-detail-item">
+                <span class="firearm-detail-label">
+                    {% if transfer.direction == 'out' %}Transferred out{% else %}Transferred in{% endif %}
+                </span>
+                <span class="record-detail-value">
+                    {% if transfer.direction == 'out' %}To{% else %}From{% endif %}
+                    {{ transfer.counterpart_name }}
+                </span>
+                <span class="record-detail-value">
+                    {{ transfer.completed_at.strftime("%Y-%m-%d %H:%M UTC") }} ·
+                    {% if transfer.given %}Given{% else %}{{ transfer.total_price | format_money_amount(transfer.currency) }}{% endif %}
+                </span>
+                <a href="/transfers/{{ transfer.transfer_id }}" class="record-back">View Transfer →</a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="record-empty-value">No transfers are recorded for this firearm.</p>
+        {% endif %}
+    </div>
+
+    <div class="record-detail-card">
+        <div class="record-detail-header">
+            <div>
+                <div class="page-marker">ACTIVITY</div>
                 <h2>Shooting History</h2>
             </div>
             <div class="record-quantity">
                 <strong>{{ recorded_rounds | format_number }}</strong>
-                <span>Recorded Rounds Fired</span>
+                <span>Lifetime Rounds Fired</span>
+                <small>{{ firearm.inherited_rounds_fired | format_number }} prior-owner rounds · {{ (recorded_rounds - firearm.inherited_rounds_fired) | format_number }} recorded in this account</small>
             </div>
         </div>
 

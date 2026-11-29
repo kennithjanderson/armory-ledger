@@ -2589,3 +2589,37 @@ body.background-prompt-fallback-open::after { content: ""; position: fixed; inse
     .email-test-row { align-items: stretch; flex-direction: column; }
     .admin-status-tooltip { right: -1rem; }
 }
+
+.transfer-page { width: min(100%, 1120px); margin-inline: auto; }
+.transfer-form { width: 100%; max-width: none; margin: 2rem auto 0; }
+.transfer-form > .range-detail-section { margin-top: 2.25rem; }
+.transfer-form .range-detail-section > h2 { font-size: 1.7rem; }
+.transfer-choice { display: grid; gap: 1.2rem; padding: 1.75rem; }
+.transfer-choice-heading { display: flex; align-items: flex-start; gap: 1rem; cursor: pointer; }
+.transfer-choice-heading > input { width: 1.3rem; height: 1.3rem; flex: 0 0 auto; margin-top: .25rem; accent-color: var(--navy); }
+.transfer-choice-heading > span { display: grid; gap: .45rem; min-width: 0; }
+.transfer-choice-heading strong { color: var(--text); font-size: 1.2rem; line-height: 1.3; }
+.transfer-choice-heading small { color: var(--text-muted); font-size: .98rem; line-height: 1.5; }
+.transfer-line-fields { padding-top: 1rem; border-top: 1px solid var(--border); }
+.transfer-line-fields .form-field label,
+.transfer-note-choice { font-size: .84rem; }
+.transfer-line-fields input,
+.transfer-line-fields select { font-size: 1rem; }
+.transfer-note-choice { display: flex; align-items: center; gap: .6rem; }
+.transfer-detail { width: 100%; }
+.transfer-detail > .firearm-list { gap: 1.25rem; }
+.transfer-detail > .firearm-list > .firearm-card { padding: 1.75rem; }
+.transfer-note-choice input { width: 1rem; height: 1rem; accent-color: var(--navy); }
+.transfer-total-card { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1rem; margin: 1rem 0; padding: 1.1rem 1.25rem; border: 1px solid var(--border); border-left: 4px solid var(--navy); background: var(--surface); }
+.transfer-total-card > span { color: var(--text-muted); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.transfer-total-card > strong { color: var(--navy); font-size: 1.5rem; }
+.transfer-total-card > p { flex: 1 0 100%; margin: 0; color: var(--text-muted); font-size: .85rem; }
+.transfer-choice[data-prefill="true"] { outline: 2px solid var(--navy-muted); }
+
+@media (max-width: 700px) {
+    .transfer-choice,
+    .transfer-detail > .firearm-list > .firearm-card { padding: 1.2rem; }
+    .transfer-choice-heading { gap: .75rem; }
+    .transfer-choice-heading strong { font-size: 1.08rem; }
+    .transfer-choice-heading small { font-size: .92rem; }
+}

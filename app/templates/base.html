@@ -89,12 +89,10 @@
                     </button>
 
                     <div class="user-dropdown" id="user-dropdown">
-                        {% if is_admin %}
-                        <a href="/admin">Administration</a>
-                        {% endif %}
-
-                        <a href="/settings">Settings</a>
                         <a href="/sharing">Inventory sharing</a>
+                        <a href="/transfers">Transfers</a>
+                        <a href="/settings">Settings</a>
+                        {% if is_admin %}<a href="/admin">Administration</a>{% endif %}
                         <a href="/auth/logout">Logout</a>
                     </div>
                 </div>
@@ -126,13 +124,11 @@
             <a href="/accessories">Accessories</a>
             <a href="/range">Shooting Log</a>
             <a href="/sharing">Inventory sharing</a>
+            <a href="/transfers">Transfers</a>
             <a href="/notifications" id="mobile-notifications-link">Notifications</a>
 
-            {% if is_admin %}
-            <a href="/admin">Administration</a>
-            {% endif %}
-
             <a href="/settings">Settings</a>
+            {% if is_admin %}<a href="/admin">Administration</a>{% endif %}
             <a href="/auth/logout">Logout</a>
         </div>
         {% endif %}

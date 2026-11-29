@@ -16,6 +16,11 @@ from app.models.reference_name_audit_event import ReferenceNameAuditEvent
 from app.models.audit_event import AuditEvent
 from app.models.announcement import Announcement
 from app.models.inventory_share import InventoryShare, InventoryShareAuditEvent
+from app.models.inventory_transfer import (
+    InventoryTransfer,
+    InventoryTransferAuditEvent,
+    InventoryTransferItem,
+)
 
 from app.models.firearm import (
     Firearm,
@@ -60,6 +65,9 @@ __all__ = [
     "Announcement",
     "InventoryShare",
     "InventoryShareAuditEvent",
+    "InventoryTransfer",
+    "InventoryTransferItem",
+    "InventoryTransferAuditEvent",
     "Firearm",
     "FirearmStatus",
     "ManufactureDateConfidence",

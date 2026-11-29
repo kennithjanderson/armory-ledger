@@ -17,6 +17,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const modal = document.getElementById("duplicate-ammunition-modal");
     const list = document.getElementById("duplicate-ammunition-list");
     const ammunitionTypeInput = document.getElementById("ammunition-type");
+    const priceModeInput = document.getElementById("acquisition-price-mode");
+    const priceValueInput = document.getElementById("acquisition-price-value");
+    const priceLabel = document.getElementById("acquisition-price-label");
+    const priceCalculation = document.getElementById("acquisition-price-calculation");
     let pendingPayload = null;
     let manufacturerSearchTimer = null;
 
@@ -47,6 +51,27 @@ document.addEventListener("DOMContentLoaded", () => {
         ammunitionTypeInput.addEventListener("change", updateTypeFields);
         updateTypeFields();
     }
+
+    function updatePriceSummary() {
+        if (!priceModeInput || !priceValueInput || !priceLabel || !priceCalculation) return;
+        const mode = priceModeInput.value;
+        const amount = Number(priceValueInput.value);
+        const quantity = Number(document.getElementById("quantity").value);
+        priceLabel.textContent = mode === "per_round" ? "Price per round (USD)" : "Total purchase price (USD)";
+        priceCalculation.textContent = "";
+        if (!priceValueInput.value || !Number.isFinite(amount) || amount < 0 || !Number.isInteger(quantity) || quantity <= 0) return;
+        const money = (value) => `$${value.toFixed(2)}`;
+        const rate = (value) => `$${value.toFixed(4).replace(/0+$/, "").replace(/\.$/, "")}`;
+        if (mode === "per_round") {
+            priceCalculation.textContent = `Total for ${quantity.toLocaleString()} rounds: ${money(amount * quantity)}.`;
+        } else {
+            priceCalculation.textContent = `Effective price: ${rate(amount / quantity)} per round.`;
+        }
+    }
+    priceModeInput?.addEventListener("change", updatePriceSummary);
+    priceValueInput?.addEventListener("input", updatePriceSummary);
+    document.getElementById("quantity")?.addEventListener("input", updatePriceSummary);
+    updatePriceSummary();
 
     function addManufacturerOption(name, id, label = "Select manufacturer") {
         const button = document.createElement("button");
@@ -301,6 +326,8 @@ document.addEventListener("DOMContentLoaded", () => {
             manufacturer_sku: optionalValue("manufacturer-sku"),
             lot_number: optionalValue("lot-number"),
             notes: optionalValue("notes"),
+            price_mode: priceModeInput?.value || "total",
+            price_value: priceValueInput?.value.trim() ? priceValueInput.value.trim() : null,
         });
     });
 
@@ -312,6 +339,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 lotId: button.dataset.lotId,
                 quantity: pendingPayload.quantity,
                 transactionType: "acquired",
+                price_mode: pendingPayload.price_mode,
+                price_value: pendingPayload.price_value,
                 expiresAt: Date.now() + 5 * 60 * 1000,
             }));
             window.location.href = `/ammunition/${encodeURIComponent(button.dataset.lotId)}/activity/new`;

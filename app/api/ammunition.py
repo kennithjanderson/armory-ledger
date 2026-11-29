@@ -8,6 +8,7 @@ from datetime import date
 
 from app.services.ammunition_service import (
     acquire_ammunition,
+    calculate_acquisition_total,
     find_duplicate_ammunition_lots,
     update_ammunition,
 )
@@ -123,6 +124,8 @@ class AmmunitionAcquisitionRequest(BaseModel):
     )
     notes: str | None = None
     create_separate_lot: bool = False
+    price_mode: Literal["total", "per_round"] = "total"
+    price_value: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2, allow_inf_nan=False)
 
     @model_validator(mode="after")
     def validate_type_specific_fields(self):
@@ -175,6 +178,16 @@ class AmmunitionActivityRequest(BaseModel):
     quantity: int = Field(gt=0)
     occurred_date: date
     notes: str | None = None
+    price_mode: Literal["total", "per_round"] = "total"
+    price_value: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def validate_activity_price(self):
+        if self.price_value is not None and self.transaction_type not in {
+            AmmoTransactionType.ACQUIRED, AmmoTransactionType.SOLD,
+        }:
+            raise ValueError("Prices can only be recorded for acquired or sold ammunition activity.")
+        return self
 
 class AmmunitionNotificationSettingsRequest(BaseModel):
     low_inventory_notifications_enabled: bool
@@ -837,6 +850,8 @@ async def ammunition_acquire(
             manufacturer_sku=payload.manufacturer_sku,
             lot_number=payload.lot_number,
             notes=payload.notes,
+            price_mode=payload.price_mode,
+            price_value=payload.price_value,
         )
     except ValueError as exc:
         return {
@@ -912,6 +927,14 @@ async def ammunition_activity_create(
             quantity=payload.quantity,
             occurred_date=payload.occurred_date,
             notes=payload.notes,
+            total_price=(
+                calculate_acquisition_total(payload.quantity, payload.price_mode, payload.price_value)
+                if payload.transaction_type in {AmmoTransactionType.ACQUIRED, AmmoTransactionType.SOLD} else None
+            ),
+            price_currency=(
+                "USD" if payload.price_value is not None
+                and payload.transaction_type in {AmmoTransactionType.ACQUIRED, AmmoTransactionType.SOLD} else None
+            ),
         )
     except LookupError:
         raise HTTPException(

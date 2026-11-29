@@ -421,6 +421,8 @@ document.addEventListener("DOMContentLoaded", () => {
             .getElementById("purchase-location")
             .value;
 
+        const purchasePrice = document.getElementById("purchase-price").value.trim();
+
         const notes = document
             .getElementById("notes")
             .value;
@@ -430,6 +432,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 "Accessory name is required.";
 
             document.getElementById("name").focus();
+            return;
+        }
+
+        if (purchasePrice && !/^\d{1,10}(\.\d{1,2})?$/.test(purchasePrice)) {
+            accessoryFormError.textContent = "Purchase price must be a USD amount with no more than two decimal places.";
+            document.getElementById("purchase-price").focus();
             return;
         }
 
@@ -533,6 +541,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         model: optionalValue(model),
                         serial_number:
                             optionalValue(serialNumber),
+                        purchase_price: purchasePrice || null,
                         purchase_date:
                             purchaseDate || null,
                         purchase_location:

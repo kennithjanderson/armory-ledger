@@ -1,8 +1,9 @@
 import enum
 import uuid
 from datetime import datetime
+from decimal import Decimal
 
-from sqlalchemy import DateTime, Enum, ForeignKey, Integer, Text, func
+from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Integer, Numeric, String, Text, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -26,6 +27,18 @@ class AmmoTransactionType(str, enum.Enum):
 
 class AmmoInventoryTransaction(Base):
     __tablename__ = "ammo_inventory_transactions"
+    __table_args__ = (
+        CheckConstraint(
+            "total_price IS NULL OR total_price >= 0",
+            name="ck_ammo_transactions_total_price_nonnegative",
+        ),
+        CheckConstraint(
+            "(total_price IS NULL AND price_currency IS NULL) OR "
+            "(total_price IS NOT NULL AND price_currency IS NOT NULL "
+            "AND price_currency ~ '^[A-Z]{3}$')",
+            name="ck_ammo_transactions_total_price_currency",
+        ),
+    )
 
     merge_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("ammo_lot_merges.id"), nullable=True, index=True,
@@ -58,6 +71,9 @@ class AmmoInventoryTransaction(Base):
         Integer,
         nullable=False,
     )
+
+    total_price: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)
+    price_currency: Mapped[str | None] = mapped_column(String(3), nullable=True)
 
     occurred_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

@@ -64,7 +64,9 @@ def format_money_amount(value, currency=None):
     if value is None:
         return ""
     amount = format(Decimal(str(value)), ",.2f")
-    return f"${amount}" if currency == "USD" else amount
+    if currency == "USD":
+        return f"${amount}"
+    return amount
 
 
 templates.env.filters["format_decimal_input"] = format_decimal_input

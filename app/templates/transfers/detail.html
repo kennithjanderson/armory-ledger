@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Transfer Request | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="transfer-page">
+<section class="page-heading page-heading--compact">
+    <div class="page-marker">INVENTORY TRANSFER · {{ transfer.status|upper }}</div>
+    <h1>Transfer details,<br><span>one clear record.</span></h1>
+    <p>{% if transfer.sender_id == current_user.id %}Sent to {{ transfer.recipient.display_name }}{% else %}Shared by {{ transfer.sender.display_name }}{% endif %} · <span data-local-datetime="{{ transfer.created_at.isoformat() }}">{{ transfer.created_at.strftime("%Y-%m-%d") }}</span></p>
+</section>
+<div class="heritage-rule" aria-hidden="true"><span class="rule-blue"></span><span class="rule-ivory"></span><span class="rule-red"></span></div>
+
+<section class="record-detail transfer-detail">
+    <div class="record-detail-toolbar"><a href="/transfers" class="record-back">← Transfers</a></div>
+    {% if transfer.message %}<article class="record-detail-card"><h2>Message</h2><p>{{ transfer.message }}</p></article>{% endif %}
+    <div class="firearm-list">
+        {% for item in transfer.items %}
+        <article class="firearm-card">
+            <div class="page-marker">{{ item.item_type|title }}</div>
+            <h2>{% if item.item_type == 'firearm' %}{% if item.item_snapshot.manufacturer %}{{ item.item_snapshot.manufacturer }} {% endif %}{{ item.item_snapshot.model }}{% elif item.item_type == 'accessory' %}{% if item.item_snapshot.manufacturer %}{{ item.item_snapshot.manufacturer }} · {% endif %}{{ item.item_snapshot.name }}{% else %}{{ item.item_snapshot.manufacturer }} · {{ item.item_snapshot.caliber }}{% endif %}</h2>
+            <div class="firearm-details">
+                {% if item.item_type == 'firearm' %}
+                <div class="firearm-detail"><span class="firearm-detail-label">Type / Caliber</span><span class="firearm-detail-value">{{ item.item_snapshot.firearm_type|title }} · {{ item.item_snapshot.caliber or 'Not recorded' }}</span></div>
+                {% if item.item_snapshot.serial_number %}<div class="firearm-detail"><span class="firearm-detail-label">Serial Number</span><span class="firearm-detail-value firearm-serial">{{ item.item_snapshot.serial_number }}</span></div>{% endif %}
+                <div class="firearm-detail"><span class="firearm-detail-label">Rounds fired before transfer</span><span class="firearm-detail-value">{{ item.item_snapshot.rounds_fired }}</span></div>
+                {% elif item.item_type == 'accessory' %}
+                <div class="firearm-detail"><span class="firearm-detail-label">Quantity</span><span class="firearm-detail-value">{{ item.quantity }}</span></div>
+                {% if item.item_snapshot.model %}<div class="firearm-detail"><span class="firearm-detail-label">Model</span><span class="firearm-detail-value">{{ item.item_snapshot.model }}</span></div>{% endif %}
+                {% if item.item_snapshot.serial_number %}<div class="firearm-detail"><span class="firearm-detail-label">Serial Number</span><span class="firearm-detail-value firearm-serial">{{ item.item_snapshot.serial_number }}</span></div>{% endif %}
+                {% else %}
+                <div class="firearm-detail"><span class="firearm-detail-label">Quantity</span><span class="firearm-detail-value">{{ item.quantity }} rounds</span></div>
+                <div class="firearm-detail"><span class="firearm-detail-label">Specifications</span><span class="firearm-detail-value">{% if item.item_snapshot.ammunition_type == 'shotgun' %}Shotgun{% if item.item_snapshot.shell_length_inches %} · {{ item.item_snapshot.shell_length_inches }} in{% endif %}{% if item.item_snapshot.shot_size %} · {{ item.item_snapshot.shot_size }}{% endif %}{% if item.item_snapshot.shot_type %} · {{ item.item_snapshot.shot_type }}{% endif %}{% else %}{{ item.item_snapshot.grain_weight or 'Weight not recorded' }}{% if item.item_snapshot.grain_weight %} gr{% endif %} · {{ item.item_snapshot.projectile_type or 'Projectile not recorded' }}{% endif %}</span></div>
+                {% if item.item_snapshot.lot_number %}<div class="firearm-detail"><span class="firearm-detail-label">Lot Number</span><span class="firearm-detail-value">{{ item.item_snapshot.lot_number }}</span></div>{% endif %}
+                {% endif %}
+                {% if item.total_price == 0 %}<div class="firearm-detail"><span class="firearm-detail-label">Transfer type</span><span class="firearm-detail-value">Given</span></div>{% else %}<div class="firearm-detail"><span class="firearm-detail-label">Sale price</span><span class="firearm-detail-value">{{ item.total_price|format_money_amount(item.price_currency) }}</span></div>{% endif %}
+                {% if item.item_type == 'ammunition' and item.price_mode == 'per_round' %}<div class="firearm-detail"><span class="firearm-detail-label">Entered price per round</span><span class="firearm-detail-value">{{ item.entered_price|format_money_amount(item.price_currency) }}</span></div>{% endif %}
+                {% if item.item_snapshot.source_notes %}<div class="firearm-detail"><span class="firearm-detail-label">Included notes</span><span class="firearm-detail-value">{{ item.item_snapshot.source_notes }}</span></div>{% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    <div class="transfer-total-card"><span>Transfer total</span><strong>{{ transfer.items|sum(attribute='total_price')|format_money_amount('USD') }}</strong></div>
+    {% if transfer.status == 'pending' %}
+    <div class="form-actions" data-transfer-actions data-transfer-id="{{ transfer.id }}" data-csrf="{{ csrf_token }}">
+        {% if transfer.recipient_id == current_user.id %}
+        <button type="button" class="button-primary" data-action="accept">Accept transfer</button>
+        <button type="button" class="button-secondary" data-action="reject">Decline transfer</button>
+        {% else %}
+        <button type="button" class="button-secondary" data-action="cancel">Cancel request</button>
+        {% endif %}
+    </div>
+    <p id="transfer-action-error" class="form-error" role="alert" hidden></p>
+    <script src="{{ url_for('static', path='/js/inventory-transfer-actions.js') }}?v={{ app_version }}" defer></script>
+    {% endif %}
+</section>
+</div>
+{% endblock %}

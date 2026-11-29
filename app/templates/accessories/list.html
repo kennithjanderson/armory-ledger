@@ -95,6 +95,11 @@
                             </span>
                         </div>
 
+                        <div class="firearm-detail">
+                            <span class="firearm-detail-label">Ownership Status</span>
+                            <span class="firearm-detail-value">{{ accessory.ownership_status|title }}</span>
+                        </div>
+
                         {% if accessory.included_with_firearm and accessory.included_with_firearm.owner_id == current_user.id %}
                         <div class="firearm-detail">
                             <span class="firearm-detail-label">Included with</span>

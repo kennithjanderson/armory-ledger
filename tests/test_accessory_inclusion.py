@@ -58,6 +58,8 @@ class AccessoryInclusionTests(unittest.TestCase):
             return None
 
         def scalar(self, _statement):
+            if "inventory_transfer_items" in str(_statement):
+                return None
             return self.scalar_result if self.scalar_result is not None else self.firearm
 
         def scalars(self, _statement):

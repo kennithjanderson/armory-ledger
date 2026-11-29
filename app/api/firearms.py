@@ -20,6 +20,7 @@ from app.models.user import User
 from app.main_templates import templates
 
 from app.models.audit_event import AuditEvent
+from app.models.inventory_transfer import InventoryTransfer, InventoryTransferItem
 
 from app.models.caliber import Caliber
 
@@ -48,6 +49,18 @@ router = APIRouter(
     prefix="/firearms",
     tags=["firearms"],
 )
+
+
+def _has_completed_transfer_out(db: Session, firearm_id: UUID) -> bool:
+    return db.scalar(
+        select(InventoryTransferItem.id)
+        .join(InventoryTransfer, InventoryTransfer.id == InventoryTransferItem.transfer_id)
+        .where(
+            InventoryTransferItem.source_firearm_id == firearm_id,
+            InventoryTransfer.status == "accepted",
+        )
+        .limit(1)
+    ) is not None
 
 class ManufacturerCreateRequest(BaseModel):
     name: str = Field(min_length=1, max_length=255)
@@ -449,7 +462,7 @@ async def firearm_update(
         select(Firearm).where(
             Firearm.id == firearm_id,
             Firearm.owner_id == current_user.id,
-        )
+        ).with_for_update()
     )
 
     if firearm is None:
@@ -457,6 +470,9 @@ async def firearm_update(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Firearm not found.",
         )
+
+    if firearm.status in {FirearmStatus.SOLD, FirearmStatus.TRANSFERRED} and _has_completed_transfer_out(db, firearm.id):
+        return {"success": False, "error": "A firearm that has been transferred is read-only."}
 
     manufacturer = None
 
@@ -805,6 +821,9 @@ async def firearm_edit(
             detail="Firearm not found.",
         )
 
+    if firearm.status in {FirearmStatus.SOLD, FirearmStatus.TRANSFERRED} and _has_completed_transfer_out(db, firearm.id):
+        raise HTTPException(status_code=409, detail="A firearm that has been transferred is read-only.")
+
     calibers = list_selectable_calibers(db)
     included_accessories = db.scalars(
         select(Accessory).where(
@@ -850,6 +869,11 @@ async def firearm_detail(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Firearm not found.",
         )
+
+    transfer_locked = (
+        firearm.status in {FirearmStatus.SOLD, FirearmStatus.TRANSFERRED}
+        and _has_completed_transfer_out(db, firearm.id)
+    )
 
     range_history = db.execute(
         select(
@@ -900,6 +924,39 @@ async def firearm_detail(
         .order_by(Accessory.name.asc(), Accessory.id)
     ).all()
 
+    transfer_history_rows = db.execute(
+        select(InventoryTransferItem, InventoryTransfer)
+        .join(InventoryTransfer, InventoryTransfer.id == InventoryTransferItem.transfer_id)
+        .where(
+            InventoryTransferItem.item_type == "firearm",
+            InventoryTransfer.status == "accepted",
+            or_(
+                (InventoryTransferItem.source_firearm_id == firearm.id)
+                & (InventoryTransfer.sender_id == current_user.id),
+                (InventoryTransferItem.recipient_firearm_id == firearm.id)
+                & (InventoryTransfer.recipient_id == current_user.id),
+            ),
+        )
+        .order_by(
+            InventoryTransfer.completed_at.asc(),
+            InventoryTransferItem.created_at.asc(),
+            InventoryTransferItem.id.asc(),
+        )
+    ).all()
+    firearm_transfer_history = []
+    for item, transfer in transfer_history_rows:
+        outgoing = item.source_firearm_id == firearm.id
+        counterpart = transfer.recipient if outgoing else transfer.sender
+        firearm_transfer_history.append({
+            "direction": "out" if outgoing else "in",
+            "counterpart_name": counterpart.display_name if counterpart else "Account unavailable",
+            "completed_at": transfer.completed_at,
+            "total_price": item.total_price,
+            "currency": item.price_currency,
+            "given": item.total_price == 0,
+            "transfer_id": transfer.id,
+        })
+
     return templates.TemplateResponse(
         request=request,
         name="firearms/detail.html",
@@ -909,7 +966,9 @@ async def firearm_detail(
             "current_user": current_user,
             "is_admin": request.session["user"].get("is_admin", False),
             "firearm": firearm,
+            "transfer_locked": transfer_locked,
             "linked_accessories": linked_accessories,
+            "firearm_transfer_history": firearm_transfer_history,
             "range_history": range_history,
             "recorded_rounds": get_firearm_recorded_rounds(
                 db, owner_id=current_user.id, firearm_id=firearm.id,
@@ -952,7 +1011,7 @@ async def shared_firearm_detail(
             for view in shared_range_sessions(db, owner_id=owner.id)
             for record in view["firearm_records"]
             if record["firearm"].id == firearm.id
-        )
+        ) + firearm.inherited_rounds_fired
     return templates.TemplateResponse(
         request=request,
         name="shared/firearm_detail.html",

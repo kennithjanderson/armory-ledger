@@ -53,6 +53,9 @@
         </a>
 
         <div class="record-actions">
+            {% if not lot.is_merged and physical_on_hand > 0 %}
+            <a href="/transfers/new?ammo_lot_id={{ lot.id }}" class="button-secondary button-link">Transfer</a>
+            {% endif %}
             {% if not lot.is_merged %}
             <a
                 href="/ammunition/{{ lot.id }}/edit"
@@ -314,6 +317,9 @@
                         {% set description = expenditure_descriptions.get(transaction.id, transaction.notes) %}
                         {% if description %}
                             <p>{{ description }}</p>
+                        {% endif %}
+                        {% if transaction.total_price is not none %}
+                            <p>Recorded price: {{ transaction.total_price|format_money_amount(transaction.price_currency) }} for {{ transaction.quantity }} rounds{% if transaction.quantity > 0 %} · ${{ '%.4f'|format(transaction.total_price / transaction.quantity) }} per round{% endif %}</p>
                         {% endif %}
                     </div>
 

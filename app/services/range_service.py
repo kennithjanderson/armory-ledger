@@ -113,7 +113,7 @@ def create_range_session(
             select(Firearm).where(
                 Firearm.id.in_(firearm_ids),
                 Firearm.owner_id == owner_id,
-            )
+            ).order_by(Firearm.id).with_for_update()
         ).all()
 
         if len(owned_firearms) != len(firearm_ids):
@@ -327,7 +327,7 @@ def update_range_session(
             select(Firearm).where(
                 Firearm.id.in_(firearm_ids),
                 Firearm.owner_id == owner_id,
-            )
+            ).order_by(Firearm.id).with_for_update()
         ).all()
 
         if len(owned_firearms) != len(firearm_ids):
@@ -847,8 +847,8 @@ def update_range_session(
 
 
 def get_firearm_recorded_rounds(db: Session, *, owner_id: UUID, firearm_id: UUID) -> int:
-    """Sum current usage rows, never inventory ledger transactions."""
-    return int(db.scalar(
+    """Return inherited lifetime rounds plus this owner's Shooting Log usage."""
+    current_usage = int(db.scalar(
         select(func.coalesce(func.sum(RangeSessionAmmoUsage.quantity), 0))
         .select_from(RangeSessionAmmoUsage)
         .join(RangeSessionFirearm,
@@ -861,3 +861,5 @@ def get_firearm_recorded_rounds(db: Session, *, owner_id: UUID, firearm_id: UUID
             Firearm.id == firearm_id,
         )
     ) or 0)
+    firearm = db.scalar(select(Firearm).where(Firearm.owner_id == owner_id, Firearm.id == firearm_id))
+    return (getattr(firearm, "inherited_rounds_fired", 0) or 0) + current_usage

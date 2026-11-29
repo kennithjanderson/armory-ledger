@@ -2,15 +2,20 @@
 
 Baseline reviewed: 2026-11-27 against the v0.1.7 development working tree on
 `develop/v0.1.7`, based on `b98f1d6c1a8b86acc1d9102ea7136025401464f5`. The
-development database is at Alembic head `9a8f30d1c2e7`, verified after the
-2026-11-27 rebuild. This describes development source and verified database
-state, not any production deployment. See
+development database was verified at Alembic head `f62a19d30c84` after the
+owner-authorized 2026-11-27 rebuild. This describes development source and
+verified database state, not any production deployment. See
 [implementation status](IMPLEMENTATION_STATUS.md),
 [decisions](DECISIONS.md), and [roadmap](ROADMAP.md) for limitations and plans.
 
+The v0.1.7-dev.3 source adds transfer routes, models and migration
+`f62a19d30c84`, which is applied to the development database. The owner accepted
+Dev.3 after the 2026-11-29 development rebuild and browser review; this does not
+describe production deployment state.
+
 The per-user background picker is v0.1.7 development source reviewed
-2026-11-27; revisions `c8149f20a67b` and `9a8f30d1c2e7` are applied in the
-development database only.
+2026-11-27; revisions `c8149f20a67b`, `9a8f30d1c2e7`, and
+`7d21b4a6c903` are applied in the development database only.
 
 ## System overview
 
@@ -72,6 +77,7 @@ paths commit explicitly, with rollback handling in many services.
 | `/accessories/*` | Owner list/create/detail/edit and manufacturer lookup/create; separate accepted shared read-only records/details |
 | `/range/*` | Owner session list/create/detail/edit; accepted shared read-only Shooting Log list/details |
 | `/sharing`, `/api/shares/*`, `/api/sharing-invitations/*` | Authenticated share invitation and section-grant management |
+| `/transfers`, `/transfers/new`, `/transfers/{id}`, `/api/transfers/*` | Existing-account inventory transfer requests; participant-only views and CSRF-protected create/respond actions |
 | `/settings?tab=*`, `/api/settings/background` | Authenticated Background and Notifications settings tabs; Inventory Sharing links to its management page |
 | `/reference/calibers` | Authenticated shared caliber creation |
 | `/admin*` | Admin landing, account identities, references, manufacturer/caliber alias and canonical-name management, announcement management |
@@ -161,7 +167,20 @@ timestamps, and JSONB for audit changes.
 | Range | `RangeSession → RangeSessionFirearm → RangeSessionAmmoUsage`; associations reference firearms; usage may reference a lot and inventory transaction |
 | Auditing | `AuditEvent` references owner and actor; entity UUID/type are generic, without an entity-table FK |
 | Sharing foundation | `InventoryShare` links an owner to an optional recipient UUID and email snapshot; `InventoryShareAuditEvent` records invitation/grant changes. Each record carries separate Firearms, Ammunition, Accessories and Shooting Log access levels. |
+| Transfers (v0.1.7-dev.3) | `InventoryTransfer` links a sender and recipient; item rows snapshot selected source data/pricing and reference recipient-owned firearm/accessory/ammo records; transfer audit rows record request lifecycle. Firearms preserve a lifetime-round baseline, accessories have purchase price and owned/sold/given status, and ammo ledger rows carry optional acquisition/sale totals. Migration `f62a19d30c84` is applied in the development database. |
 | Announcements | `Announcement` references creator/updater users and a scheduled time window |
+
+The Dashboard firearm total is the count of the current user's firearms with
+`FirearmStatus.OWNED`. Sold, transferred, decommissioned and other statuses do
+not count. Accepted firearm transfers retain exact UUID links between the
+source and recipient records. A return to a prior owner follows these links and
+reactivates that owner's earlier record when it remains in a transferred-out
+status; no name, model or serial-number matching is used. The record keeps its
+UUID and Shooting Log history, receives the new acquisition date and price, and
+records a transfer-back audit event. Lifetime rounds use the maximum known
+total across the lineage to avoid counting carried history twice. Firearm
+details list accepted transfers involving that owner's record. These changes
+reuse the existing schema; Dev.3 was browser-accepted on 2026-11-29.
 
 ## User-selected backgrounds (v0.1.7 development)
 

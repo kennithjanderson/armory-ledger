@@ -10,6 +10,7 @@ from sqlalchemy import (
     DateTime,
     Enum,
     ForeignKey,
+    Integer,
     String,
     Text,
     func,
@@ -59,6 +60,10 @@ class Firearm(Base):
             "AND purchase_currency ~ '^[A-Z]{3}$')",
             name="ck_firearms_purchase_price_currency",
         ),
+        CheckConstraint(
+            "inherited_rounds_fired >= 0",
+            name="ck_firearms_inherited_rounds_nonnegative",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -96,6 +101,10 @@ class Firearm(Base):
     serial_number: Mapped[str | None] = mapped_column(
         String(255),
         nullable=True,
+    )
+
+    inherited_rounds_fired: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0",
     )
 
     firearm_type: Mapped[FirearmType] = mapped_column(

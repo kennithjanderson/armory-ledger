@@ -19,6 +19,7 @@ from app.api.admin import router as admin_router
 from app.api.about import router as about_router
 from app.api.changelog import router as changelog_router
 from app.api.sharing import router as sharing_router
+from app.api.transfers import router as transfers_router
 
 from app.core.admin_access import AdminAccessMiddleware
 from app.core.maintenance import MaintenanceMiddleware
@@ -32,7 +33,7 @@ from app.main_templates import templates
 
 from app.models.accessory import Accessory
 from app.models.ammo_lot import AmmoLot
-from app.models.firearm import Firearm
+from app.models.firearm import Firearm, FirearmStatus
 from app.models.range_session import RangeSession
 from app.models.user import User
 
@@ -103,6 +104,7 @@ app.include_router(admin_router)
 app.include_router(about_router)
 app.include_router(changelog_router)
 app.include_router(sharing_router)
+app.include_router(transfers_router)
 app.include_router(operations_router)
 app.include_router(notifications_router)
 
@@ -134,7 +136,10 @@ async def dashboard(
     firearm_count = db.scalar(
         select(func.count())
         .select_from(Firearm)
-        .where(Firearm.owner_id == current_user.id)
+        .where(
+            Firearm.owner_id == current_user.id,
+            Firearm.status == FirearmStatus.OWNED,
+        )
     ) or 0
 
     accessory_count = db.scalar(

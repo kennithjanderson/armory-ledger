@@ -1,11 +1,14 @@
 import uuid
 from datetime import date, datetime
+from decimal import Decimal
 
 from sqlalchemy import (
+    CheckConstraint,
     Date,
     DateTime,
     ForeignKey,
     Integer,
+    Numeric,
     String,
     Text,
     func,
@@ -18,6 +21,22 @@ from app.db.base import Base
 
 class Accessory(Base):
     __tablename__ = "accessories"
+    __table_args__ = (
+        CheckConstraint(
+            "purchase_price IS NULL OR purchase_price >= 0",
+            name="ck_accessories_purchase_price_nonnegative",
+        ),
+        CheckConstraint(
+            "(purchase_price IS NULL AND purchase_currency IS NULL) OR "
+            "(purchase_price IS NOT NULL AND purchase_currency IS NOT NULL "
+            "AND purchase_currency ~ '^[A-Z]{3}$')",
+            name="ck_accessories_purchase_price_currency",
+        ),
+        CheckConstraint(
+            "ownership_status IN ('owned', 'sold', 'given')",
+            name="ck_accessories_ownership_status",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -73,6 +92,12 @@ class Accessory(Base):
     serial_number: Mapped[str | None] = mapped_column(
         String(255),
         nullable=True,
+    )
+
+    purchase_price: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)
+    purchase_currency: Mapped[str | None] = mapped_column(String(3), nullable=True)
+    ownership_status: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="owned", server_default="owned",
     )
 
     purchase_date: Mapped[date | None] = mapped_column(

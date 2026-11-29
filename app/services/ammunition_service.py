@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from uuid import UUID
 
 from datetime import date, datetime, time, timezone
@@ -147,6 +147,8 @@ def acquire_ammunition(
     manufacturer_sku: str | None = None,
     lot_number: str | None = None,
     notes: str | None = None,
+    price_mode: str = "total",
+    price_value: Decimal | None = None,
 ) -> AmmoLot:
     if quantity <= 0:
         raise ValueError("Quantity must be greater than zero.")
@@ -307,6 +309,7 @@ def acquire_ammunition(
         db.add(lot)
         db.flush()
 
+        total_price = calculate_acquisition_total(quantity, price_mode, price_value)
         transaction = AmmoInventoryTransaction(
             ammo_lot_id=lot.id,
             transaction_type=AmmoTransactionType.ACQUIRED,
@@ -317,6 +320,8 @@ def acquire_ammunition(
                 tzinfo=timezone.utc,
             ),
             notes="Initial inventory acquisition.",
+            total_price=total_price,
+            price_currency="USD" if total_price is not None else None,
         )
 
         db.add(transaction)
@@ -329,6 +334,19 @@ def acquire_ammunition(
     except Exception:
         db.rollback()
         raise
+
+
+def calculate_acquisition_total(quantity: int, price_mode: str, price_value: Decimal | None) -> Decimal | None:
+    """Normalize total or per-round USD entry to an exact cent-denominated total."""
+    if price_value is None:
+        return None
+    if price_value < 0 or price_mode not in {"total", "per_round"}:
+        raise ValueError("Enter a valid nonnegative ammunition price.")
+    amount = price_value if price_mode == "total" else price_value * quantity
+    total = amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    if total > Decimal("9999999999.99"):
+        raise ValueError("Ammunition price is too large to record.")
+    return total
 
 def _optional_text(value: str | None) -> str | None:
     if value is None:

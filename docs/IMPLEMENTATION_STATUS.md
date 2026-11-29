@@ -1,5 +1,54 @@
 # Armory Ledger Implementation Status
 
+## Owner-accepted — v0.1.7-dev.3 inventory transfers (2026-11-29)
+
+Owner direction on 2026-11-28 adds two source changes to Dev.3: the Dashboard
+firearm total counts only records with `owned` status, and a firearm transferred
+back along its recorded transfer lineage reactivates the prior owner's original
+firearm UUID rather than creating a duplicate. The return updates current
+acquisition date/price and firearm details, preserves the original record and
+Shooting Log history, maintains the maximum known lifetime round total without
+double-counting, and adds a `transferred_back_in` audit event. Firearm details
+show accepted transfer-in and transfer-out events with counterpart, date, and
+sale/gift value. No schema change is required because transfer items already
+link source and recipient firearm UUIDs. The owner marked Dev.3 complete after
+the development rebuild and acceptance on 2026-11-29. Static Python AST parsing,
+Jinja parsing, and `git diff --check` pass.
+
+The development source now implements sender-created transfer requests for
+existing accounts, item snapshots and per-item USD prices, recipient
+accept/decline, sender cancellation, and atomic source/destination updates.
+Firearms transfer as new owner-scoped records with lifetime rounds carried as a
+baseline, except a return to a prior owner reactivates the linked original
+record; historical Shooting Log rows remain with the account where recorded. Ammo uses the
+existing Sold/Given and Acquired ledger entries. Accessory quantities can be
+split, with untransferred units retained; linked accessories are detached from
+a firearm that moves unless also included in the accepted bundle. Existing notes
+are opt-in, transfer messages are included, participant actions are
+CSRF-protected, and existing recipients receive in-app notifications even
+without SMTP. The workflow does not provision or invite new accounts.
+
+Migration `f62a19d30c84` follows `7d21b4a6c903`, adds transfer/audit tables,
+accessory purchase cost/status, ammunition transaction cost, and inherited
+firearm rounds. After the owner-authorized development rebuild on 2026-11-27,
+startup applied the migration successfully; `alembic current` reports
+`f62a19d30c84 (head)`. The app container is running, PostgreSQL reports healthy,
+and `/health` reports the application and database healthy on v0.1.7. Startup
+logs contain the successful migration and Uvicorn startup; the only warning is
+an existing Authlib httpx deprecation warning. The rebuild preserved the named
+PostgreSQL volume and `./data/backups` bind mount; no volume removal was run.
+
+The focused regression set passed 73 tests across transfers, accessory
+inclusion, ammunition suggestions, shotgun ammunition, range accounting,
+read-only sharing, Shooting Log pages, and changelog rendering. Tests ran
+against synthetic SQLite fixtures in a disposable network-isolated container
+with a read-only source mount; no application database was contacted. A
+separate asserted scenario covered the month-later return with a 50-round
+Shooting Log session, $200 sale,
+two returned magazines, original firearm UUID reactivation, round carry-forward,
+and retained owner-specific histories. PostgreSQL concurrency/locking races
+were not exercised. Dev.3 is owner-accepted and complete.
+
 ## Owner-accepted — v0.1.7-dev.2 included accessories (2026-11-27)
 
 Firearm create/edit forms can add separate accessory records with name, quantity,

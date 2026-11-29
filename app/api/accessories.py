@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -46,6 +47,7 @@ class AccessoryCreateRequest(BaseModel):
     manufacturer_id: UUID | None = None
     model: str | None = Field(default=None, max_length=255)
     serial_number: str | None = Field(default=None, max_length=255)
+    purchase_price: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2, allow_inf_nan=False)
     purchase_date: date | None = None
     purchase_location: str | None = Field(default=None, max_length=255)
     firearm_id: UUID | None = None
@@ -271,6 +273,8 @@ async def accessory_create(
             manufacturer_id=payload.manufacturer_id,
             model=payload.model,
             serial_number=payload.serial_number,
+            purchase_price=payload.purchase_price,
+            purchase_currency="USD" if payload.purchase_price is not None else None,
             purchase_date=payload.purchase_date,
             purchase_location=payload.purchase_location,
             firearm_id=payload.firearm_id,
@@ -322,6 +326,8 @@ async def accessory_update(
             manufacturer_id=payload.manufacturer_id,
             model=payload.model,
             serial_number=payload.serial_number,
+            purchase_price=payload.purchase_price,
+            purchase_currency="USD" if payload.purchase_price is not None else None,
             purchase_date=payload.purchase_date,
             purchase_location=payload.purchase_location,
             firearm_id=payload.firearm_id,

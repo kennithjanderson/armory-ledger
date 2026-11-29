@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}New Transfer | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="transfer-page">
+<section class="page-heading page-heading--compact">
+    <div class="page-marker">INVENTORY TRANSFERS</div>
+    <h1>Prepare a transfer,<br><span>review every item.</span></h1>
+    <p>The recipient must already have an Armory Ledger account. Your inventory remains unchanged until they accept.</p>
+</section>
+<div class="heritage-rule" aria-hidden="true"><span class="rule-blue"></span><span class="rule-ivory"></span><span class="rule-red"></span></div>
+
+<form class="record-form transfer-form" id="inventory-transfer-form" data-csrf="{{ csrf_token }}">
+    <div class="form-grid">
+        <div class="form-field form-field-wide">
+            <label for="transfer-recipient">Recipient email or exact display name</label>
+            <input id="transfer-recipient" type="text" maxlength="320" autocomplete="off" required>
+            <p class="field-help">Transfers can only be sent to one existing account. If a display name is ambiguous, use the email address.</p>
+        </div>
+        <div class="form-field form-field-wide">
+            <label for="transfer-message">Message to recipient</label>
+            <textarea id="transfer-message" rows="3" maxlength="2000" placeholder="Optional message. This will be included with the received records."></textarea>
+        </div>
+    </div>
+
+    <section class="range-detail-section" aria-labelledby="transfer-firearms-heading">
+        <h2 id="transfer-firearms-heading">Firearms</h2>
+        {% if firearms %}
+        <div class="firearm-list">
+            {% for firearm in firearms %}
+            <article class="firearm-card transfer-choice" data-transfer-item data-item-type="firearm" data-record-id="{{ firearm.id }}" {% if prefill.firearm_id == firearm.id|string %}data-prefill="true"{% endif %}>
+                <label class="transfer-choice-heading"><input type="checkbox" class="transfer-select"><span><strong>{% if firearm.manufacturer %}{{ firearm.manufacturer.name }} {% endif %}{{ firearm.model }}</strong><small>{{ firearm.caliber.name if firearm.caliber else 'Caliber not recorded' }} · {{ firearm.firearm_type.value|title }}</small></span></label>
+                <div class="form-grid transfer-line-fields">
+                    <div class="form-field"><label>Price for firearm (USD)</label><input class="transfer-price" type="number" min="0" max="9999999999.99" step="0.01" value="0.00" inputmode="decimal"></div>
+                    {% if firearm.notes %}<label class="transfer-note-choice"><input type="checkbox" class="transfer-include-notes"> Include existing firearm notes</label>{% endif %}
+                    <p class="field-help transfer-line-calculation" aria-live="polite"></p>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}<p>No currently owned firearms are available.</p>{% endif %}
+    </section>
+
+    <section class="range-detail-section" aria-labelledby="transfer-ammo-heading">
+        <h2 id="transfer-ammo-heading">Ammunition</h2>
+        {% if ammo_lots %}
+        <div class="firearm-list">
+            {% for lot in ammo_lots %}
+            {% set product = lot.ammo_product %}
+            {% set balance = ammo_balances[lot.id] %}
+            {% if balance > 0 %}
+            <article class="firearm-card transfer-choice" data-transfer-item data-item-type="ammunition" data-record-id="{{ lot.id }}" data-balance="{{ balance }}" {% if prefill.ammo_lot_id == lot.id|string %}data-prefill="true"{% endif %}>
+                <label class="transfer-choice-heading"><input type="checkbox" class="transfer-select"><span><strong>{{ product.brand.manufacturer.name }} · {{ product.caliber.name }}</strong><small>{% if product.ammunition_type == 'shotgun' %}Shotgun{% if product.shell_length_inches %} · {{ product.shell_length_inches }} in{% endif %}{% if product.shot_size %} · {{ product.shot_size }}{% endif %}{% if product.shot_type %} · {{ product.shot_type }}{% endif %}{% else %}{{ product.grain_weight if product.grain_weight is not none else 'Weight not recorded' }}{% if product.grain_weight is not none %} gr{% endif %} · {{ product.projectile_type or 'Projectile not recorded' }}{% endif %} · Lot {{ lot.lot_number or 'not recorded' }} · {{ balance }} rounds on hand</small></span></label>
+                <div class="form-grid transfer-line-fields">
+                    <div class="form-field"><label>Rounds to transfer</label><input class="transfer-quantity" type="number" min="1" max="{{ balance }}" step="1" value="{{ balance }}"></div>
+                    <div class="form-field"><label>Price entry</label><select class="transfer-price-mode"><option value="total">Total for these rounds</option><option value="per_round">Price per round</option></select></div>
+                    <div class="form-field"><label>Price (USD)</label><input class="transfer-price" type="number" min="0" max="9999999999.99" step="0.01" value="0.00" inputmode="decimal"></div>
+                    {% if lot.notes %}<label class="transfer-note-choice"><input type="checkbox" class="transfer-include-notes"> Include existing lot notes</label>{% endif %}
+                    <p class="field-help transfer-line-calculation" aria-live="polite"></p>
+                </div>
+            </article>
+            {% endif %}
+            {% endfor %}
+        </div>
+        {% else %}<p>No ammunition lots are available.</p>{% endif %}
+    </section>
+
+    <section class="range-detail-section" aria-labelledby="transfer-accessories-heading">
+        <h2 id="transfer-accessories-heading">Accessories</h2>
+        {% if accessories %}
+        <div class="firearm-list">
+            {% for accessory in accessories %}
+            <article class="firearm-card transfer-choice" data-transfer-item data-item-type="accessory" data-record-id="{{ accessory.id }}" data-quantity="{{ accessory.quantity }}" data-balance="{{ accessory.quantity }}" {% if prefill.accessory_id == accessory.id|string %}data-prefill="true"{% endif %}>
+                <label class="transfer-choice-heading"><input type="checkbox" class="transfer-select"><span><strong>{% if accessory.manufacturer %}{{ accessory.manufacturer.name }} · {% endif %}{{ accessory.name }}</strong><small>{% if accessory.model %}{{ accessory.model }} · {% endif %}Quantity {{ accessory.quantity }}{% if accessory.firearm %} · Installed on {{ accessory.firearm.model }}{% elif accessory.included_with_firearm %} · Included with {{ accessory.included_with_firearm.model }}{% endif %}</small></span></label>
+                <div class="form-grid transfer-line-fields">
+                    {% if accessory.quantity > 1 %}<div class="form-field"><label>Quantity to transfer</label><input class="transfer-quantity" type="number" min="1" max="{{ accessory.quantity }}" step="1" value="{{ accessory.quantity }}"></div>{% endif %}
+                    <div class="form-field"><label>Price for selected quantity (USD)</label><input class="transfer-price" type="number" min="0" max="9999999999.99" step="0.01" value="0.00" inputmode="decimal"></div>
+                    {% if accessory.notes %}<label class="transfer-note-choice"><input type="checkbox" class="transfer-include-notes"> Include existing accessory notes</label>{% endif %}
+                    <p class="field-help transfer-line-calculation" aria-live="polite"></p>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}<p>No currently owned accessories are available.</p>{% endif %}
+    </section>
+
+    <section class="transfer-total-card" aria-live="polite">
+        <span>Transfer total</span>
+        <strong id="transfer-total">$0.00</strong>
+        <p>Each $0.00 line is given; any positive line amount is sold. The recipient will see each item price.</p>
+    </section>
+    <p id="transfer-form-error" class="form-error" role="alert" hidden></p>
+    <div class="form-actions">
+        <a href="/transfers" class="button-secondary button-link">Cancel</a>
+        <button type="submit" class="button-primary" id="transfer-submit">Send Transfer Request</button>
+    </div>
+</form>
+</div>
+<script src="{{ url_for('static', path='/js/inventory-transfer-form.js') }}?v={{ app_version }}" defer></script>
+{% endblock %}

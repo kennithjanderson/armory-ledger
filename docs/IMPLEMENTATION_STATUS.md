@@ -1,5 +1,25 @@
 # Armory Ledger Implementation Status
 
+## v0.1.7 release-readiness regression verification (2026-11-30)
+
+Follow-up verification after the Dev.4 browser acceptance corrected three stale
+JavaScript test fixtures/assertions and removed a timezone assumption from the
+scheduled-release status test. No application behavior or schema changed. The
+ammunition activity prefill fixture now includes the price controls required by
+the real activity form, and asserts that those controls remain in the template.
+Navigation and sharing tests now follow the current mobile menu order and shared
+Settings navigation partial.
+
+All 53 JavaScript behavior tests pass. Application-focused Python modules ran
+181 tests: 179 passed and the two PostgreSQL locking tests were skipped in the
+network-isolated run. Both locking tests then passed against a disposable
+PostgreSQL 17 container on a temporary internal-only Docker network. The 38
+release-workflow tests and 12 installer tests pass. The release timer-status test
+also passes separately under both UTC and America/Chicago. The test containers
+were removed; no application database, migration, release state, or deployment
+was touched. These results supersede the earlier Dev.4 note that full test
+discovery was unavailable because the host lacked Python dependencies.
+
 ## Owner-accepted — v0.1.7-dev.4 Help Guide and Tour (2026-11-29)
 
 An authenticated `/help` page now provides a self-paced overview of Dashboard,

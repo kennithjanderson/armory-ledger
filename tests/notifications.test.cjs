@@ -64,8 +64,11 @@ test('desktop bell placement and mobile notification link ordering',() => {
     assert.doesNotMatch(desktop,/notification-count|>\s*Notifications\s*</);
     const mobile=template.slice(template.indexOf('<div class="mobile-navigation"'),template.indexOf('</div>',template.indexOf('<div class="mobile-navigation"')));
     assert.ok(mobile.indexOf('Shooting Log')<mobile.indexOf('mobile-notifications-link'));
-    assert.ok(mobile.indexOf('mobile-notifications-link')<mobile.indexOf('{% if is_admin %}'));
-    assert.ok(mobile.indexOf('mobile-notifications-link')<mobile.indexOf('Settings'));
+    assert.ok(mobile.indexOf('mobile-notifications-link')<mobile.indexOf('Help &amp; getting started'));
+    assert.ok(mobile.indexOf('Help &amp; getting started')<mobile.indexOf('Settings'));
+    assert.ok(mobile.indexOf('Settings')<mobile.indexOf('Administration'));
+    assert.ok(mobile.indexOf('Administration')<mobile.indexOf('Logout'));
+    assert.match(mobile, /\{% if is_admin\b[^%]*%\}\s*<a href="\/admin">Administration<\/a>/);
 });
 
 test('notification popover uses the application surface and explicit visited-link colors',() => {

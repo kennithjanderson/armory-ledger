@@ -78,5 +78,5 @@ test('sharing page explains acceptance and keeps each access section explicit', 
     }
     assert.match(template, /recipient accepts/);
     assert.match(template, /email contains no inventory records/);
-    assert.match(fs.readFileSync('app/templates/settings.html', 'utf8'), /href="\/sharing"/);
+    assert.match(fs.readFileSync('app/templates/partials/settings_navigation.html', 'utf8'), /href="\/sharing"/);
 });

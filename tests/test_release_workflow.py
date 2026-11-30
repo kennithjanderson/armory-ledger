@@ -126,7 +126,8 @@ class PrimitiveTests(unittest.TestCase):
             user_home=Path(root)/'home'; unit_dir=user_home/'.config/systemd/user'; unit_dir.mkdir(parents=True)
             _, timer_text=engine.timer_units(folder,when)
             (unit_dir/f'{timer}.timer').write_text(timer_text)
-            healthy='ActiveState=active\nUnitFileState=enabled\nNextElapseUSecRealtime=Thu 2099-10-22 01:00:00 CDT\n'
+            expected_next=datetime.fromisoformat(when).astimezone().strftime('%a %Y-%m-%d %H:%M:%S %Z')
+            healthy=f'ActiveState=active\nUnitFileState=enabled\nNextElapseUSecRealtime={expected_next}\n'
             with patch.object(engine,'run',return_value=healthy) as command:
                 rows=engine.scheduled_release_rows(state_dir,now=datetime(2026,10,19,tzinfo=timezone.utc),home=user_home)
             self.assertEqual(len(rows),1)

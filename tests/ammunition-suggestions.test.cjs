@@ -198,14 +198,24 @@ test("new manufacturer spelling is reviewed before creation and its returned ID 
 });
 
 test("activity page consumes only an unexpired matching lot prefill", async t => {
-    const dom = new JSDOM(`
+    const activityForm = `
       <form id="ammunition-activity-form" data-lot-id="owned-lot">
-        <select id="transaction_type"><option value="acquired">Acquired</option></select>
+        <select id="transaction_type"><option value="" selected>Select activity</option><option value="acquired">Acquired</option></select>
         <input id="quantity"><input id="occurred_date"><textarea id="notes"></textarea>
+        <div id="activity-price-fields" hidden>
+          <select id="activity-price-mode"><option value="total" selected>Total</option><option value="per_round">Per round</option></select>
+          <input id="activity-price-value"><span id="activity-price-label"></span>
+          <p id="activity-price-calculation"></p>
+        </div>
         <button id="ammunition-activity-save"></button><p id="ammunition-activity-error"></p>
-      </form>`, { url: "https://example.test/ammunition/owned-lot/activity/new" });
+      </form>`;
+    const dom = new JSDOM(activityForm, { url: "https://example.test/ammunition/owned-lot/activity/new" });
     t.after(() => dom.window.close());
     const { document, sessionStorage } = dom.window;
+    const activityTemplate = readFileSync(path.join(root, "app/templates/ammunition/activity_new.html"), "utf8");
+    for (const id of ["activity-price-fields", "activity-price-mode", "activity-price-value", "activity-price-label", "activity-price-calculation"]) {
+        assert.match(activityTemplate, new RegExp(`id="${id}"`));
+    }
     sessionStorage.setItem("armoryAmmoActivityPrefill", JSON.stringify({
         lotId: "owned-lot", quantity: 25, transactionType: "acquired", expiresAt: Date.now() + 10000,
     }));
@@ -216,4 +226,25 @@ test("activity page consumes only an unexpired matching lot prefill", async t =>
     assert.equal(document.getElementById("transaction_type").value, "acquired");
     assert.equal(document.getElementById("quantity").value, "25");
     assert.equal(sessionStorage.getItem("armoryAmmoActivityPrefill"), null);
+
+    for (const prefill of [
+        { lotId: "another-lot", quantity: 25, transactionType: "acquired", expiresAt: Date.now() + 10000 },
+        { lotId: "owned-lot", quantity: 25, transactionType: "acquired", expiresAt: Date.now() - 1 },
+    ]) {
+        const rejectedDom = new JSDOM(activityForm, { url: "https://example.test/ammunition/owned-lot/activity/new" });
+        const rejectedStorage = rejectedDom.window.sessionStorage;
+        rejectedStorage.setItem("armoryAmmoActivityPrefill", JSON.stringify(prefill));
+        vm.runInNewContext(readFileSync(path.join(root, "app/static/js/ammunition-activity.js"), "utf8"), {
+            document: rejectedDom.window.document,
+            window: { location: { href: "" } },
+            sessionStorage: rejectedStorage,
+            fetch: async () => ({}),
+            console,
+        });
+        rejectedDom.window.document.dispatchEvent(new rejectedDom.window.Event("DOMContentLoaded"));
+        assert.equal(rejectedDom.window.document.getElementById("transaction_type").value, "");
+        assert.equal(rejectedDom.window.document.getElementById("quantity").value, "");
+        assert.equal(rejectedStorage.getItem("armoryAmmoActivityPrefill"), null);
+        rejectedDom.window.close();
+    }
 });

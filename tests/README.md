@@ -70,6 +70,22 @@ authorized disposable database.
 CSRF headers, request payloads and cancellation. It does not replace browser
 acceptance of rendered page layout and native controls.
 
+## Administration mobile tables
+
+`test_admin_mobile_layout.py` renders the Users, Manufacturers, Calibers,
+Announcements, and alias-history templates with synthetic records. It checks
+that user identity details are available in a per-user disclosure and that
+tabular fields have labels for the narrow-screen card layout. It also checks
+the responsive CSS rules. It does not replace browser testing at phone widths.
+
+## Development Cloudflare cache purge
+
+`test_cloudflare_cache_purge.py` verifies the rebuild helper validates its
+host-only configuration and sends a narrowly scoped static-path purge request.
+The test mocks Cloudflare and never contacts or changes a real zone. The helper
+requires a local `.dev-cache-purge.toml`; that credential file is ignored by Git
+and is not passed to the application container.
+
 ## Accessory acquisition provenance
 
 `test_accessory_inclusion.py` compiles the accessory provenance migration to

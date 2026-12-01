@@ -20,6 +20,37 @@ shared detail pages or expand shared-owner sections. It does not visit sharing
 or admin pages, or expose admin-only settings, navigation, or status details.
 Progress is carried in the tour URL only; no account completion state is stored.
 
+## v0.1.8 candidate scope and Authentik invitation boundary — confirmed 2026-11-30
+
+The owner selected three candidate areas for v0.1.8: an Admin Plugins area for
+optional integrations, initially an Authentik invitation integration; responsive
+mobile layouts for table-heavy Admin pages; and accessory compatibility with
+firearms. Admin mobile cleanup is Dev.1. The Backup & Recovery and Email tabs
+already fit mobile and are excluded. On the mobile Users view, display name is
+the visible per-user disclosure control; email, internal UUID, first-seen time,
+and last login appear inside it. Desktop keeps the current table. This is a
+presentation change only and must preserve the identity-only Admin view.
+
+The Plugins area may host additional integrations in the future, but the
+Authentik integration is limited to creating and sending enrollment invitations.
+OIDC login remains configured through the deployment environment. The plugin
+does not administer users, groups, roles, or permissions, and must be optional
+so installations using another OIDC provider continue to operate. Exact
+Authentik API permissions, credential storage, and supported versions remain
+implementation decisions to resolve before that integration is built.
+
+## Static asset cache policy — confirmed 2026-11-30
+
+Static asset URLs use only the application version as their query cache key
+(`?v={{ app_version }}`). Do not add manually maintained per-file suffixes.
+Official releases change the application version, so rendered pages request
+assets under a new URL. Development rebuilds can reuse the same app version, so
+the local host rebuild script may purge only the configured installation's
+`/static/` URL prefix through Cloudflare. Its API credential belongs in a
+separate ignored host-only config file and must not be passed into the app
+container. Do not purge the entire Cloudflare zone. Other deployment scripts
+and production configuration are outside this decision's scope.
+
 Reviewed 2026-10-27 against the v0.1.6-dev.1 source on `develop/v0.1.6`,
 initialized from `acb8b3a`. This is a decision register,
 not a claim that every implementation detail was previously approved in a

@@ -2502,6 +2502,11 @@ body.background-prompt-fallback-open::after { content: ""; position: fixed; inse
 }
 .admin-table th { color: var(--navy); }
 .admin-table-scroll--wide::before { content: "Swipe horizontally to view all columns."; display: none; }
+.admin-user-mobile { display: none; }
+.admin-user-details { margin: 0.8rem 0 0; display: grid; gap: 0.65rem; }
+.admin-user-details div { min-width: 0; }
+.admin-user-details dt { color: var(--navy-muted); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.admin-user-details dd { margin: 0.15rem 0 0; overflow-wrap: anywhere; }
 @media (max-width: 640px) {
     .app-footer-inner {
         min-height: 0;
@@ -2520,11 +2525,85 @@ body.background-prompt-fallback-open::after { content: ""; position: fixed; inse
         font-size: 0.82rem;
         letter-spacing: normal;
     }
+    .admin-table-scroll--card-list,
+    .admin-table-scroll--user-cards { overflow: visible; }
+    .admin-table-scroll--card-list.admin-table-scroll--wide::before,
+    .admin-table-scroll--user-cards.admin-table-scroll--wide::before { display: none; }
     .admin-table-scroll--wide .admin-table { min-width: 42rem; }
     .admin-table-scroll--wide .admin-table--announcements { min-width: 50rem; }
     .admin-table-scroll--wide .admin-table--users { min-width: 52rem; }
     .admin-table--manufacturers .button-secondary { width: auto; white-space: nowrap; }
     .announcement-list-create { width: auto; }
+
+    .admin-table-scroll--card-list .admin-table--mobile-cards {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: transparent;
+    }
+    .admin-table-scroll--card-list .admin-table--mobile-cards thead { display: none; }
+    .admin-table-scroll--card-list .admin-table--mobile-cards tbody {
+        display: grid;
+        gap: 0.75rem;
+    }
+    .admin-table-scroll--card-list .admin-table--mobile-cards tr {
+        display: block;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border);
+        background: var(--surface);
+    }
+    .admin-table-scroll--card-list .admin-table--mobile-cards td {
+        display: grid;
+        grid-template-columns: minmax(6.25rem, 34%) minmax(0, 1fr);
+        gap: 0.65rem;
+        padding: 0.55rem 0;
+        border: 0;
+        overflow-wrap: anywhere;
+    }
+    .admin-table-scroll--card-list .admin-table--mobile-cards td::before {
+        content: attr(data-label);
+        color: var(--navy-muted);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        line-height: 1.4;
+        text-transform: uppercase;
+    }
+    .admin-table-scroll--card-list .admin-table--mobile-cards td[data-label="Name"],
+    .admin-table-scroll--card-list .admin-table--mobile-cards td[data-label="Title"] {
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+    .admin-table-scroll--card-list .admin-table--mobile-cards .admin-table-empty td {
+        display: block;
+    }
+    .admin-table-scroll--card-list .admin-table--mobile-cards .admin-table-empty td::before { content: none; }
+    .admin-table-scroll--card-list .admin-table-actions .button-link,
+    .admin-table-scroll--card-list .admin-table-actions button { width: 100%; }
+
+    .admin-table-scroll--user-cards .admin-table--users {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        background: transparent;
+    }
+    .admin-table-scroll--user-cards .admin-table--users thead { display: none; }
+    .admin-table-scroll--user-cards .admin-table--users tbody { display: grid; gap: 0.75rem; }
+    .admin-table-scroll--user-cards .admin-table--users tr {
+        display: block;
+        padding: 0.85rem 1rem;
+        border: 1px solid var(--border);
+        background: var(--surface);
+    }
+    .admin-table-scroll--user-cards .admin-table--users td { display: none; }
+    .admin-table-scroll--user-cards .admin-table--users td:first-child { display: block; padding: 0; border: 0; }
+    .admin-user-name-desktop { display: none; }
+    .admin-user-mobile { display: block; }
+    .admin-user-mobile summary { color: var(--navy); font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+    .admin-user-mobile[open] summary { margin-bottom: 0.6rem; }
+    .admin-user-mobile summary:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
 }
 #announcement-form input[type="checkbox"] { width: auto; }
 .server-announcements { display: grid; gap: 0.75rem; margin-bottom: 1.5rem; }

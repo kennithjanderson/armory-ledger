@@ -12,12 +12,12 @@
 
 {% include "partials/admin_navigation.html" %}
 
-<div class="admin-table-scroll"><table class="admin-table">
+<div class="admin-table-scroll admin-table-scroll--card-list"><table class="admin-table admin-table--mobile-cards admin-table--calibers">
     <thead><tr><th>Name</th><th>Selectable</th><th>Aliases</th></tr></thead>
     <tbody>{% for record in records %}<tr>
-        <td>{{ record.name }}</td><td>{{ 'Yes' if record.is_selectable else 'No' }}</td>
-        <td><a class="button-secondary button-link" href="/admin/calibers/{{ record.id }}/aliases">Manage aliases</a></td>
+        <td data-label="Name">{{ record.name }}</td><td data-label="Selectable">{{ 'Yes' if record.is_selectable else 'No' }}</td>
+        <td data-label="Aliases" class="admin-table-actions"><a class="button-secondary button-link" href="/admin/calibers/{{ record.id }}/aliases">Manage aliases</a></td>
     </tr>
-    {% else %}<tr><td colspan="3">No calibers found.</td></tr>{% endfor %}</tbody>
+    {% else %}<tr class="admin-table-empty"><td colspan="3">No calibers found.</td></tr>{% endfor %}</tbody>
 </table></div>
 {% endblock %}

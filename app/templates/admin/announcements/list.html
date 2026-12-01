@@ -13,13 +13,13 @@
 {% include "partials/admin_navigation.html" %}
 
 <p><a href="/admin/announcements/new" class="button-primary button-link announcement-list-create">Create Announcement</a></p>
-<div class="admin-table-scroll admin-table-scroll--wide" tabindex="0" role="region" aria-label="Announcements list; scroll horizontally on narrow screens"><table class="admin-table admin-table--announcements">
+<div class="admin-table-scroll admin-table-scroll--wide admin-table-scroll--card-list" role="region" aria-label="Announcements list"><table class="admin-table admin-table--announcements admin-table--mobile-cards">
     <thead><tr><th>Title</th><th>Severity</th><th>Enabled</th><th>Start (UTC)</th><th>End (UTC)</th><th>Action</th></tr></thead>
     <tbody>{% for announcement in announcements %}<tr>
-        <td>{{ announcement.title }}</td><td>{{ announcement.severity | title }}</td>
-        <td>{{ 'Yes' if announcement.enabled else 'No' }}</td>
-        <td>{{ announcement.starts_at | utc_display }}</td><td>{{ announcement.ends_at | utc_display }}</td>
-        <td><a href="/admin/announcements/{{ announcement.id }}/edit">Edit</a></td>
-    </tr>{% else %}<tr><td colspan="6">No announcements.</td></tr>{% endfor %}</tbody>
+        <td data-label="Title">{{ announcement.title }}</td><td data-label="Severity">{{ announcement.severity | title }}</td>
+        <td data-label="Enabled">{{ 'Yes' if announcement.enabled else 'No' }}</td>
+        <td data-label="Start (UTC)">{{ announcement.starts_at | utc_display }}</td><td data-label="End (UTC)">{{ announcement.ends_at | utc_display }}</td>
+        <td data-label="Action" class="admin-table-actions"><a class="button-secondary button-link" href="/admin/announcements/{{ announcement.id }}/edit">Edit</a></td>
+    </tr>{% else %}<tr class="admin-table-empty"><td colspan="6">No announcements.</td></tr>{% endfor %}</tbody>
 </table></div>
 {% endblock %}

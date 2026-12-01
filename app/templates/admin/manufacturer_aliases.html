@@ -47,20 +47,20 @@
 
 <section class="operations-card" aria-labelledby="manufacturer-alias-list-heading">
     <h2 id="manufacturer-alias-list-heading">Current aliases</h2>
-    <div class="admin-table-scroll"><table class="admin-table">
+    <div class="admin-table-scroll admin-table-scroll--card-list"><table class="admin-table admin-table--mobile-cards">
         <thead><tr><th>Alias</th><th>Actions</th></tr></thead>
         <tbody>
         {% for alias in aliases %}
         <tr>
-            <td>{{ alias.alias }}</td>
-            <td>
+            <td data-label="Alias">{{ alias.alias }}</td>
+            <td data-label="Actions" class="admin-table-actions">
                 <button class="button-secondary manufacturer-alias-delete" type="button"
                         data-endpoint="/admin/manufacturers/{{ manufacturer.id }}/aliases/{{ alias.id }}"
                         data-csrf-token="{{ csrf_token }}" data-alias="{{ alias.alias }}">Remove</button>
             </td>
         </tr>
         {% else %}
-        <tr><td colspan="2">No aliases are configured for this manufacturer.</td></tr>
+        <tr class="admin-table-empty"><td colspan="2">No aliases are configured for this manufacturer.</td></tr>
         {% endfor %}
         </tbody>
     </table></div>
@@ -68,19 +68,19 @@
 
 <section class="operations-card" aria-labelledby="manufacturer-alias-history-heading">
     <h2 id="manufacturer-alias-history-heading">Recent alias changes</h2>
-    <div class="admin-table-scroll admin-table-scroll--wide" tabindex="0" role="region" aria-label="Manufacturer alias change history; scroll horizontally on narrow screens"><table class="admin-table">
+    <div class="admin-table-scroll admin-table-scroll--wide admin-table-scroll--card-list" role="region" aria-label="Manufacturer alias change history"><table class="admin-table admin-table--mobile-cards">
         <thead><tr><th>When</th><th>Administrator</th><th>Action</th><th>Previous</th><th>Current</th></tr></thead>
         <tbody>
         {% for event, actor_name, actor_email in changes %}
         <tr>
-            <td><time datetime="{{ event.created_at.isoformat() }}">{{ event.created_at | utc_display }}</time></td>
-            <td>{{ actor_name }} {{ actor_email }}</td>
-            <td>{{ event.action | title }}</td>
-            <td>{{ event.previous_alias or '—' }}</td>
-            <td>{{ event.new_alias or '—' }}</td>
+            <td data-label="When"><time datetime="{{ event.created_at.isoformat() }}">{{ event.created_at | utc_display }}</time></td>
+            <td data-label="Administrator">{{ actor_name }} {{ actor_email }}</td>
+            <td data-label="Action">{{ event.action | title }}</td>
+            <td data-label="Previous">{{ event.previous_alias or '—' }}</td>
+            <td data-label="Current">{{ event.new_alias or '—' }}</td>
         </tr>
         {% else %}
-        <tr><td colspan="5">No alias changes recorded.</td></tr>
+        <tr class="admin-table-empty"><td colspan="5">No alias changes recorded.</td></tr>
         {% endfor %}
         </tbody>
     </table></div>
@@ -88,17 +88,17 @@
 
 <section class="operations-card" aria-labelledby="manufacturer-name-history-heading">
     <h2 id="manufacturer-name-history-heading">Recent canonical name changes</h2>
-    <div class="admin-table-scroll admin-table-scroll--wide" tabindex="0" role="region" aria-label="Manufacturer name change history; scroll horizontally on narrow screens"><table class="admin-table">
+    <div class="admin-table-scroll admin-table-scroll--wide admin-table-scroll--card-list" role="region" aria-label="Manufacturer name change history"><table class="admin-table admin-table--mobile-cards">
         <thead><tr><th>When</th><th>Administrator</th><th>Previous name</th><th>New name</th></tr></thead>
         <tbody>
         {% for event, actor_name, actor_email in name_changes %}
         <tr>
-            <td><time datetime="{{ event.created_at.isoformat() }}">{{ event.created_at | utc_display }}</time></td>
-            <td>{{ actor_name }} {{ actor_email }}</td>
-            <td>{{ event.previous_name }}</td><td>{{ event.new_name }}</td>
+            <td data-label="When"><time datetime="{{ event.created_at.isoformat() }}">{{ event.created_at | utc_display }}</time></td>
+            <td data-label="Administrator">{{ actor_name }} {{ actor_email }}</td>
+            <td data-label="Previous name">{{ event.previous_name }}</td><td data-label="New name">{{ event.new_name }}</td>
         </tr>
         {% else %}
-        <tr><td colspan="4">No canonical name changes recorded.</td></tr>
+        <tr class="admin-table-empty"><td colspan="4">No canonical name changes recorded.</td></tr>
         {% endfor %}
         </tbody>
     </table></div>

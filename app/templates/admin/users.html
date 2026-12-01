@@ -12,13 +12,26 @@
 
 {% include "partials/admin_navigation.html" %}
 
-<div class="admin-table-scroll admin-table-scroll--wide" tabindex="0" role="region" aria-label="User accounts; scroll horizontally on narrow screens">
+<div class="admin-table-scroll admin-table-scroll--wide admin-table-scroll--user-cards" role="region" aria-label="User accounts">
 <table class="admin-table admin-table--users">
     <thead><tr><th>Display name</th><th>Email</th><th>User UUID</th><th>First seen (UTC)</th><th>Last login (UTC)</th></tr></thead>
     <tbody>{% for account in accounts %}<tr>
-        <td>{{ account.display_name }}</td><td>{{ account.email }}</td><td>{{ account.id }}</td>
-        <td>{{ account.created_at | utc_display }}</td><td>{{ account.last_login_at | utc_display }}</td>
-    </tr>{% else %}<tr><td colspan="5">No accounts found.</td></tr>{% endfor %}</tbody>
+        <td data-label="Display name">
+            <span class="admin-user-name-desktop">{{ account.display_name }}</span>
+            <details class="admin-user-mobile">
+                <summary>{{ account.display_name }}</summary>
+                <dl class="admin-user-details">
+                    <div><dt>Email</dt><dd>{{ account.email }}</dd></div>
+                    <div><dt>User UUID</dt><dd>{{ account.id }}</dd></div>
+                    <div><dt>First seen (UTC)</dt><dd>{{ account.created_at | utc_display }}</dd></div>
+                    <div><dt>Last login (UTC)</dt><dd>{{ account.last_login_at | utc_display }}</dd></div>
+                </dl>
+            </details>
+        </td>
+        <td data-label="Email">{{ account.email }}</td><td data-label="User UUID">{{ account.id }}</td>
+        <td data-label="First seen (UTC)">{{ account.created_at | utc_display }}</td>
+        <td data-label="Last login (UTC)">{{ account.last_login_at | utc_display }}</td>
+    </tr>{% else %}<tr class="admin-table-empty"><td colspan="5">No accounts found.</td></tr>{% endfor %}</tbody>
 </table>
 </div>
 {% endblock %}

@@ -1,0 +1,6 @@
+# Optional host-only Cloudflare cache purge configuration for rebuild.sh.
+# Copy to .dev-cache-purge.toml and supply a token limited to Zone / Cache Purge.
+# This file is not passed into the Armory Ledger application container.
+zone_id = "replace-with-cloudflare-zone-id"
+api_token = "replace-with-zone-cache-purge-token"
+public_host = "armory-dev.example.net"

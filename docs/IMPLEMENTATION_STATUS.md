@@ -1,5 +1,33 @@
 # Armory Ledger Implementation Status
 
+## Owner-accepted — v0.1.8-dev.1 Admin mobile layout cleanup (2026-11-30)
+
+The v0.1.8 development branch starts from committed v0.1.7 source tree
+`5d483e89c7264cb8c3ddffbafa6f9b131c3fce16`, matching the source tree of the
+published v0.1.7 release candidate. This checkpoint changes only the mobile
+presentation of table-heavy Admin pages. User identity fields are presented in
+a per-user disclosure on mobile; no inventory data or summaries are added.
+Manufacturers, Calibers, Announcements, and alias/history tables use labeled
+stacked cards. Desktop keeps the existing table layouts. Backup & Recovery and
+Email are excluded. The owner accepted the portrait mobile layout after browser
+review. Four focused template/CSS regression tests pass. Three mocked Cloudflare
+purge tests also pass, along with `bash -n rebuild.sh`, Python compilation, and
+`git diff --check`. No migration was added. The authorized development
+rebuild completed; startup reported migrations complete, PostgreSQL healthy,
+and `/health` returned healthy with database connected on v0.1.7. The existing
+Compose named volume was retained (`down` did not use `-v`). After a mobile
+browser report showed the new HTML with the old wide-table styling, inspection
+confirmed the stylesheet URL still used the unchanged `themes3` cache token.
+All static asset URLs now use the application version only, with one-off
+suffixes removed. The host-only dev rebuild script can purge just the configured
+host's `/static/` prefix using a separate ignored TOML file; the API token is not
+in `.env` or passed into the app container. A mock-backed test confirms the
+purge scope and credential validation. No Cloudflare API credentials are
+configured in this dev checkout, so the actual purge path is not live-tested and
+the rebuild script will skip it until `.dev-cache-purge.toml` is configured.
+This optional host configuration remains pending; the accepted UI checkpoint is
+complete.
+
 ## v0.1.7 release-readiness regression verification (2026-11-30)
 
 Follow-up verification after the Dev.4 browser acceptance corrected three stale

@@ -38,8 +38,8 @@
             <a class="firearm-view-link" href="/dashboard">Open Dashboard →</a>
         </div>
         <figure class="help-guide-image">
-            <img src="/static/img/help-guide/dashboard.png?v={{ app_version }}" alt="Armory Ledger dashboard with fictional sample inventory for Al Capone" loading="lazy">
-            <figcaption>Example overview with fictional sample data. <a href="/static/img/help-guide/dashboard.png" target="_blank" rel="noopener noreferrer">Open full-size screenshot ↗</a></figcaption>
+            <img src="{{ url_for('static', path='/img/help-guide/dashboard.png') }}?v={{ app_version }}" alt="Armory Ledger dashboard with fictional sample inventory for Al Capone" loading="lazy">
+            <figcaption>Example overview with fictional sample data. <a href="{{ url_for('static', path='/img/help-guide/dashboard.png') }}?v={{ app_version }}" target="_blank" rel="noopener noreferrer">Open full-size screenshot ↗</a></figcaption>
         </figure>
     </section>
 
@@ -53,8 +53,8 @@
             <a class="button-primary button-link help-action" href="/firearms/new">Add Firearm</a>
         </div>
         <figure class="help-guide-image">
-            <img src="/static/img/help-guide/firearms.png?v={{ app_version }}" alt="Armory Ledger firearms list with fictional demonstration records" loading="lazy">
-            <figcaption>Example firearm records; unknown optional fields are shown as not recorded. <a href="/static/img/help-guide/firearms.png" target="_blank" rel="noopener noreferrer">Open full-size screenshot ↗</a></figcaption>
+            <img src="{{ url_for('static', path='/img/help-guide/firearms.png') }}?v={{ app_version }}" alt="Armory Ledger firearms list with fictional demonstration records" loading="lazy">
+            <figcaption>Example firearm records; unknown optional fields are shown as not recorded. <a href="{{ url_for('static', path='/img/help-guide/firearms.png') }}?v={{ app_version }}" target="_blank" rel="noopener noreferrer">Open full-size screenshot ↗</a></figcaption>
         </figure>
     </section>
 
@@ -68,8 +68,8 @@
             <a class="button-primary button-link help-action" href="/ammunition/new">Add Ammunition</a>
         </div>
         <figure class="help-guide-image">
-            <img src="/static/img/help-guide/ammunition.png?v={{ app_version }}" alt="Armory Ledger ammunition inventory grouped by caliber with fictional sample records" loading="lazy">
-            <figcaption>Example ammunition inventory grouped by caliber. <a href="/static/img/help-guide/ammunition.png" target="_blank" rel="noopener noreferrer">Open full-size screenshot ↗</a></figcaption>
+            <img src="{{ url_for('static', path='/img/help-guide/ammunition.png') }}?v={{ app_version }}" alt="Armory Ledger ammunition inventory grouped by caliber with fictional sample records" loading="lazy">
+            <figcaption>Example ammunition inventory grouped by caliber. <a href="{{ url_for('static', path='/img/help-guide/ammunition.png') }}?v={{ app_version }}" target="_blank" rel="noopener noreferrer">Open full-size screenshot ↗</a></figcaption>
         </figure>
     </section>
 
@@ -83,8 +83,8 @@
             <a class="button-primary button-link help-action" href="/range/new">Record Activity</a>
         </div>
         <figure class="help-guide-image">
-            <img src="/static/img/help-guide/shooting-log.png?v={{ app_version }}" alt="Armory Ledger Shooting Log with fictional demonstration activity" loading="lazy">
-            <figcaption>Example activity history and entry point. <a href="/static/img/help-guide/shooting-log.png" target="_blank" rel="noopener noreferrer">Open full-size screenshot ↗</a></figcaption>
+            <img src="{{ url_for('static', path='/img/help-guide/shooting-log.png') }}?v={{ app_version }}" alt="Armory Ledger Shooting Log with fictional demonstration activity" loading="lazy">
+            <figcaption>Example activity history and entry point. <a href="{{ url_for('static', path='/img/help-guide/shooting-log.png') }}?v={{ app_version }}" target="_blank" rel="noopener noreferrer">Open full-size screenshot ↗</a></figcaption>
         </figure>
     </section>
 
@@ -98,8 +98,8 @@
             <a class="button-primary button-link help-action" href="/accessories/new">Add Accessory</a>
         </div>
         <figure class="help-guide-image">
-            <img src="/static/img/help-guide/accessories.png?v={{ app_version }}" alt="Armory Ledger accessories inventory with fictional demonstration records" loading="lazy">
-            <figcaption>Example accessory inventory with recorded status. <a href="/static/img/help-guide/accessories.png" target="_blank" rel="noopener noreferrer">Open full-size screenshot ↗</a></figcaption>
+            <img src="{{ url_for('static', path='/img/help-guide/accessories.png') }}?v={{ app_version }}" alt="Armory Ledger accessories inventory with fictional demonstration records" loading="lazy">
+            <figcaption>Example accessory inventory with recorded status. <a href="{{ url_for('static', path='/img/help-guide/accessories.png') }}?v={{ app_version }}" target="_blank" rel="noopener noreferrer">Open full-size screenshot ↗</a></figcaption>
         </figure>
     </section>
 
@@ -112,8 +112,8 @@
             <a class="firearm-view-link" href="/sharing">Open Inventory Sharing →</a>
         </div>
         <figure class="help-guide-image">
-            <img src="/static/img/help-guide/sharing.png?v={{ app_version }}" alt="Armory Ledger inventory sharing page with fictional demonstration access settings" loading="lazy">
-            <figcaption>Example access settings. No other user's inventory is shown. <a href="/static/img/help-guide/sharing.png" target="_blank" rel="noopener noreferrer">Open full-size screenshot ↗</a></figcaption>
+            <img src="{{ url_for('static', path='/img/help-guide/sharing.png') }}?v={{ app_version }}" alt="Armory Ledger inventory sharing page with fictional demonstration access settings" loading="lazy">
+            <figcaption>Example access settings. No other user's inventory is shown. <a href="{{ url_for('static', path='/img/help-guide/sharing.png') }}?v={{ app_version }}" target="_blank" rel="noopener noreferrer">Open full-size screenshot ↗</a></figcaption>
         </figure>
     </section>
 
@@ -127,8 +127,8 @@
             <a class="button-primary button-link help-action" href="/transfers/new">Start a Transfer</a>
         </div>
         <figure class="help-guide-image">
-            <img src="/static/img/help-guide/transfers.png?v={{ app_version }}" alt="Armory Ledger transfer form with fictional firearms, ammunition, and accessories" loading="lazy">
-            <figcaption>Example transfer form with fictional inventory. No transfer was sent. <a href="/static/img/help-guide/transfers.png" target="_blank" rel="noopener noreferrer">Open full-size screenshot ↗</a></figcaption>
+            <img src="{{ url_for('static', path='/img/help-guide/transfers.png') }}?v={{ app_version }}" alt="Armory Ledger transfer form with fictional firearms, ammunition, and accessories" loading="lazy">
+            <figcaption>Example transfer form with fictional inventory. No transfer was sent. <a href="{{ url_for('static', path='/img/help-guide/transfers.png') }}?v={{ app_version }}" target="_blank" rel="noopener noreferrer">Open full-size screenshot ↗</a></figcaption>
         </figure>
     </section>
 </div>
@@ -142,8 +142,8 @@
         <a class="firearm-view-link" href="/settings">Open Settings →</a>
     </div>
     <figure class="help-guide-image">
-        <img src="/static/img/help-guide/settings.png?v={{ app_version }}" alt="Armory Ledger Settings page with background and notification preferences" loading="lazy">
-        <figcaption>Settings options shown for a standard user account. <a href="/static/img/help-guide/settings.png" target="_blank" rel="noopener noreferrer">Open full-size screenshot ↗</a></figcaption>
+        <img src="{{ url_for('static', path='/img/help-guide/settings.png') }}?v={{ app_version }}" alt="Armory Ledger Settings page with background and notification preferences" loading="lazy">
+        <figcaption>Settings options shown for a standard user account. <a href="{{ url_for('static', path='/img/help-guide/settings.png') }}?v={{ app_version }}" target="_blank" rel="noopener noreferrer">Open full-size screenshot ↗</a></figcaption>
     </figure>
 </section>
 

@@ -14,12 +14,12 @@
 
 <p class="operations-notice">Organization status describes whether the organization is active or defunct; <strong>Unknown</strong> is the default when that information has not been curated. It does not affect search or selection. The separate Selectable field controls whether a manufacturer appears in entry forms.</p>
 
-<div class="admin-table-scroll admin-table-scroll--wide" tabindex="0" role="region" aria-label="Manufacturer list; scroll horizontally on narrow screens"><table class="admin-table admin-table--manufacturers">
+<div class="admin-table-scroll admin-table-scroll--wide admin-table-scroll--card-list" role="region" aria-label="Manufacturer list"><table class="admin-table admin-table--manufacturers admin-table--mobile-cards">
     <thead><tr><th>Name</th><th>Legal name</th><th>Status</th><th>Selectable</th><th>Aliases</th></tr></thead>
     <tbody>{% for record in records %}<tr>
-        <td>{{ record.name }}</td><td>{{ record.legal_name or 'Not recorded' }}</td>
-        <td>{{ record.status.value | title }}</td><td>{{ 'Yes' if record.is_selectable else 'No' }}</td>
-        <td><a class="button-secondary button-link" href="/admin/manufacturers/{{ record.id }}/aliases">Manage aliases</a></td>
-    </tr>{% else %}<tr><td colspan="5">No manufacturers found.</td></tr>{% endfor %}</tbody>
+        <td data-label="Name">{{ record.name }}</td><td data-label="Legal name">{{ record.legal_name or 'Not recorded' }}</td>
+        <td data-label="Status">{{ record.status.value | title }}</td><td data-label="Selectable">{{ 'Yes' if record.is_selectable else 'No' }}</td>
+        <td data-label="Aliases" class="admin-table-actions"><a class="button-secondary button-link" href="/admin/manufacturers/{{ record.id }}/aliases">Manage aliases</a></td>
+    </tr>{% else %}<tr class="admin-table-empty"><td colspan="5">No manufacturers found.</td></tr>{% endfor %}</tbody>
 </table></div>
 {% endblock %}

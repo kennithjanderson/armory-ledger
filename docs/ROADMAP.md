@@ -619,3 +619,47 @@ browser review on 2026-11-29.
 Firearm maintenance notifications have no assigned release. Live identity-provider
 revocation integration and multi-host operational coordination are not
 implemented.
+
+### v0.1.8 development sequence
+
+On 2026-11-30, the owner selected three candidate areas for v0.1.8: a reusable
+Admin Plugins area with an optional Authentik Invitation integration, responsive
+mobile layouts for Admin pages containing tables, and accessory compatibility.
+The first implementation checkpoint is Admin mobile layout cleanup (Dev.1).
+Backup & Recovery and Email layouts are explicitly out of scope because they
+already fit mobile screens. Desktop table presentations remain unchanged.
+
+#### v0.1.8-dev.1 — Admin mobile layout cleanup (complete 2026-11-30)
+
+On mobile, replace squeezed or horizontally scrolling data tables with readable
+stacked cards on Users, Manufacturers, Calibers, Announcements, and manufacturer
+and caliber alias/history pages. The Users list keeps each display name visible
+and places email, internal UUID, first-seen time, and last-login time inside a
+per-user disclosure. Desktop retains the existing full table. Preserve the
+existing admin identity-only privacy boundary: never add inventory fields,
+counts, or inventory-derived information. Backup & Recovery and Email pages are
+not part of this checkpoint. Phone portrait and desktop behavior were reviewed;
+the owner accepted the mobile layout on 2026-11-30. Static asset URLs now use
+the application version without manually maintained suffixes. The development
+rebuild helper supports an optional Cloudflare purge scoped to the configured
+host's `/static/` prefix; its host-only API configuration is not yet supplied.
+
+#### v0.1.8 candidate: Admin Plugins and Authentik Invitation integration
+
+The Plugins area is intended to host optional integrations that may be added in
+future releases. The first Authentik integration is limited to creating and
+sending enrollment invitations. OIDC sign-in configuration remains in the
+deployment environment, and this integration does not manage identities,
+groups, roles, or permissions. Installations using other OIDC providers must
+continue to work with the plugin disabled. Define API credential storage,
+invitation-flow configuration, supported Authentik versions, and least-privilege
+permissions before implementation.
+
+#### v0.1.8 candidate: Accessory compatibility
+
+Represent compatibility with one or more firearms separately from an accessory's
+current installed/stored state and its acquisition provenance (`included with`).
+Compatibility alone must not install or transfer an accessory. Define how users
+manage compatibility and how it informs firearm details and transfer selection
+before implementation; preserve existing transfer ownership, history, and
+quantity-splitting behavior.

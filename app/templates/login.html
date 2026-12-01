@@ -9,25 +9,25 @@
     <link
         rel="icon"
         type="image/png"
-        href="{{ url_for('static', path='/img/favicon.png') }}"
+        href="{{ url_for('static', path='/img/favicon.png') }}?v={{ app_version }}"
     >
 
     <link
         rel="icon"
-        href="{{ url_for('static', path='/img/favicon.ico') }}"
+        href="{{ url_for('static', path='/img/favicon.ico') }}?v={{ app_version }}"
     >
 
     <link
         rel="icon"
         type="image/png"
         sizes="32x32"
-        href="{{ url_for('static', path='/img/favicon-32x32.png') }}"
+        href="{{ url_for('static', path='/img/favicon-32x32.png') }}?v={{ app_version }}"
     >
 
     <link
         rel="apple-touch-icon"
         sizes="180x180"
-        href="{{ url_for('static', path='/img/apple-touch-icon.png') }}"
+        href="{{ url_for('static', path='/img/apple-touch-icon.png') }}?v={{ app_version }}"
     >
 
     <meta
@@ -51,7 +51,7 @@
             <div class="login-brand">
                 <img
                     class="login-brand-mark"
-                    src="{{ url_for('static', path='/img/favicon.png') }}"
+                    src="{{ url_for('static', path='/img/favicon.png') }}?v={{ app_version }}"
                     alt=""
                     aria-hidden="true"
                 >

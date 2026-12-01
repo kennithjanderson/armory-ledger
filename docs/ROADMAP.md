@@ -655,11 +655,25 @@ continue to work with the plugin disabled. Define API credential storage,
 invitation-flow configuration, supported Authentik versions, and least-privilege
 permissions before implementation.
 
-#### v0.1.8 candidate: Accessory compatibility
+#### v0.1.8-dev.2 — Accessory compatibility (complete 2026-11-30)
 
-Represent compatibility with one or more firearms separately from an accessory's
-current installed/stored state and its acquisition provenance (`included with`).
-Compatibility alone must not install or transfer an accessory. Define how users
-manage compatibility and how it informs firearm details and transfer selection
-before implementation; preserve existing transfer ownership, history, and
-quantity-splitting behavior.
+Store owner-scoped many-to-many compatibility links between accessory records
+and firearms. Manage links on accessory create/edit forms, with searchable
+multi-select choices limited to the current owner's firearms. Keep compatibility
+separate from current installed/stored placement and `included with` acquisition
+provenance. Show collapsed compatibility sections on accessory and firearm
+details. Firearm details summarize distinct accessory records and total items
+(for example, `6 records · 21 items`); expanded rows show each record once and
+its quantity. Compatibility must not install an accessory or automatically
+include it in a transfer. Shared detail pages show linked records only when the
+recipient has the matching accepted section grant. Preserve transfer ownership,
+history, and quantity-splitting behavior.
+
+The owner accepted the design and browser-tested the implementation on
+2026-11-30. Links remain with the source owner's records and are not copied to
+recipients on transfer; recipients can create links to their own firearm
+records. Migration `b784130f7a7f` is applied in the development database. Eight
+focused compatibility tests and fourteen transfer regression tests passed in
+disposable, network-isolated test containers; the dev stack was rebuilt and
+reported healthy. The extra magazine needed to make the described four-magazine
+return possible was modeled as acquired by B during the month.

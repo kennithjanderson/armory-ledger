@@ -16,6 +16,29 @@
         {% if accessory.included_with_firearm and accessory.firearm %}<div class="record-detail-item"><span class="firearm-detail-label">Included with</span><span class="record-detail-value"><a class="firearm-view-link" href="/firearms/shared/{{ owner.id }}/{{ accessory.included_with_firearm.id }}">{{ accessory.included_with_firearm.manufacturer.name if accessory.included_with_firearm.manufacturer else '' }} {{ accessory.included_with_firearm.model }}</a></span></div>{% endif %}
         {% if accessory.included_with_firearm and not accessory.firearm %}<div class="record-detail-item"><span class="firearm-detail-label">Current Status</span><span class="record-detail-value">Included with <a class="firearm-view-link" href="/firearms/shared/{{ owner.id }}/{{ accessory.included_with_firearm.id }}">{{ accessory.included_with_firearm.manufacturer.name if accessory.included_with_firearm.manufacturer else '' }} {{ accessory.included_with_firearm.model }}</a></span></div>{% endif %}
     </div>
+    <details class="record-detail-card compatibility-disclosure">
+        <summary>
+            <span class="compatibility-disclosure-title">
+                <span class="page-marker">EQUIPMENT</span>
+                <strong>Compatible with</strong>
+            </span>
+            <span class="compatibility-selection-count">{{ accessory.compatible_firearms | length }} firearms</span>
+        </summary>
+        <div class="compatibility-disclosure-content">
+            {% if accessory.compatible_firearms %}
+            <ul class="compatibility-record-list">
+                {% for firearm in accessory.compatible_firearms %}
+                <li>
+                    <a class="firearm-view-link" href="/firearms/shared/{{ owner.id }}/{{ firearm.id }}">{% if firearm.manufacturer %}{{ firearm.manufacturer.name }} {% endif %}{{ firearm.model }}</a>
+                    <span>{{ firearm.caliber.name if firearm.caliber else 'Caliber not recorded' }} · {{ firearm.status.value | replace('_', ' ') | title }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="record-empty-value">No compatible firearms have been selected.</p>
+            {% endif %}
+        </div>
+    </details>
     <p class="shared-record-owner">{{ owner.display_name }}’s Accessory</p>
 </section>
 {% endblock %}

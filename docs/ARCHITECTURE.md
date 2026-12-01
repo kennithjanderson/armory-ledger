@@ -234,6 +234,20 @@ update. The Accessories page shows current status separately from included-with
 provenance. Quantity must be at least one; a database check exists in its
 migration.
 
+Working-tree v0.1.8-dev.2 adds an owner-scoped many-to-many compatibility link
+between accessories and firearms, stored in
+`accessory_firearm_compatibilities`. Service writes validate that every selected
+firearm belongs to the accessory owner; read queries filter both sides by owner.
+Accessory forms manage compatible firearms independently from current placement
+and acquisition provenance. Firearm and accessory detail pages show collapsed
+compatibility lists. A firearm summary counts distinct accessory records and
+their aggregate quantity. Shared projections expose compatibility only when
+the accepted grant includes the linked section: accessory links require
+Firearms access, and firearm links to accessories require Accessories access.
+Migration `b784130f7a7f` is applied in the development database. Compatibility
+links remain with the source owner's records and are not copied across inventory
+transfers; recipients can create links to their own firearm records.
+
 ### Shared reference data
 
 Manufacturers and calibers are global. Manufacturer search uses exact canonical
@@ -365,16 +379,19 @@ The source revision chain, read from files without executing Alembic, is:
 → d2c87ab9415e administrator-managed manufacturer aliases
 → e8a1f3c0d64b caliber alias administration
 → 480378f66895 canonical reference-name audit
-→ 12ef7a4b9c31 inventory sharing (last verified applied development head)
-→ b61a4e70c2d9 shotgun ammunition support (source only; not applied)
+→ 12ef7a4b9c31 inventory sharing
+→ b61a4e70c2d9 shotgun ammunition support
 → c8149f20a67b user background theme
-→ 9a8f30d1c2e7 background selection state (last verified applied development head)
-→ 7d21b4a6c903 accessory included-with provenance (source only; not applied)
+→ 9a8f30d1c2e7 background selection state
+→ 7d21b4a6c903 accessory included-with provenance
+→ f62a19d30c84 inventory transfers and purchase costs
+→ b784130f7a7f accessory/firearm compatibility (verified applied development head)
 ```
 
-The old [schema plan](v0.1.2-schema-plan.md) predates the last two migration files.
+The old [schema plan](v0.1.2-schema-plan.md) predates several later development revisions.
 Its statements that no migrations exist are historical, not the current baseline.
-Applied database revisions were not queried. Firearm downgrade rejects remaining
+The development database reports `b784130f7a7f`; production state is not established
+here. Firearm downgrade rejects remaining
 NULL serials before dropping prices; other downgrades may lose data or retain enum
 values. Read each migration before authorizing execution.
 

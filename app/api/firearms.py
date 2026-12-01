@@ -33,9 +33,11 @@ from app.services.manufacturer_service import (
 )
 
 from app.services.range_service import get_firearm_recorded_rounds
+from app.services.accessory_service import get_compatible_accessories
 from app.services.caliber_service import list_selectable_calibers
 from app.services.shared_inventory_service import (
     accessible_shares,
+    accessory_read_view,
     firearm_read_view,
     require_shared_read,
     shared_range_sessions,
@@ -923,6 +925,9 @@ async def firearm_detail(
         )
         .order_by(Accessory.name.asc(), Accessory.id)
     ).all()
+    compatible_accessories = get_compatible_accessories(
+        db, owner_id=current_user.id, firearm_id=firearm.id,
+    )
 
     transfer_history_rows = db.execute(
         select(InventoryTransferItem, InventoryTransfer)
@@ -968,6 +973,10 @@ async def firearm_detail(
             "firearm": firearm,
             "transfer_locked": transfer_locked,
             "linked_accessories": linked_accessories,
+            "compatible_accessories": compatible_accessories,
+            "compatible_accessory_item_count": sum(
+                accessory.quantity for accessory in compatible_accessories
+            ),
             "firearm_transfer_history": firearm_transfer_history,
             "range_history": range_history,
             "recorded_rounds": get_firearm_recorded_rounds(
@@ -998,6 +1007,20 @@ async def shared_firearm_detail(
     )
     if firearm is None:
         raise HTTPException(status_code=404, detail="Firearm not found.")
+    can_view_accessories = any(
+        _share_owner.id == owner.id
+        for _share_owner, _access in accessible_shares(
+            db, recipient_id=current_user.id, section="accessories"
+        )
+    )
+    compatible_accessories = []
+    if can_view_accessories:
+        compatible_accessories = [
+            accessory_read_view(record, owner_id=owner.id)
+            for record in get_compatible_accessories(
+                db, owner_id=owner.id, firearm_id=firearm.id,
+            )
+        ]
     can_view_log = any(
         _share_owner.id == owner.id
         for _share_owner, _access in accessible_shares(
@@ -1023,5 +1046,10 @@ async def shared_firearm_detail(
             "owner": owner,
             "firearm": firearm_read_view(firearm),
             "recorded_rounds": recorded_rounds,
+            "can_view_accessories": can_view_accessories,
+            "compatible_accessories": compatible_accessories,
+            "compatible_accessory_item_count": sum(
+                accessory.quantity for accessory in compatible_accessories
+            ),
         },
     )

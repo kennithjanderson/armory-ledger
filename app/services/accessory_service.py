@@ -3,9 +3,10 @@ from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.models.accessory import Accessory
+from app.models.accessory_firearm_compatibility import accessory_firearm_compatibilities
 from app.models.audit_event import AuditEvent
 from app.models.firearm import Firearm
 from app.models.organization import Organization
@@ -50,6 +51,27 @@ def _get_owned_firearm(
     return firearm
 
 
+def _get_owned_firearms(
+    db: Session,
+    *,
+    owner_id: UUID,
+    firearm_ids: list[UUID] | set[UUID] | None,
+) -> list[Firearm]:
+    requested_ids = set(firearm_ids or [])
+    if not requested_ids:
+        return []
+
+    firearms = db.scalars(
+        select(Firearm)
+        .options(joinedload(Firearm.manufacturer), joinedload(Firearm.caliber))
+        .where(Firearm.owner_id == owner_id, Firearm.id.in_(requested_ids))
+        .order_by(Firearm.model, Firearm.id)
+    ).all()
+    if len(firearms) != len(requested_ids):
+        raise LookupError("One or more compatible firearms were not found.")
+    return firearms
+
+
 def get_accessory(
     db: Session,
     *,
@@ -62,6 +84,7 @@ def get_accessory(
             joinedload(Accessory.manufacturer),
             joinedload(Accessory.firearm),
             joinedload(Accessory.included_with_firearm),
+            selectinload(Accessory.compatible_firearms),
         )
         .where(
             Accessory.id == accessory_id,
@@ -90,6 +113,7 @@ def create_accessory(
     purchase_location: str | None = None,
     firearm_id: UUID | None = None,
     included_with_firearm_id: UUID | None = None,
+    compatible_firearm_ids: list[UUID] | None = None,
     storage_location: str | None = None,
     notes: str | None = None,
 ) -> Accessory:
@@ -138,6 +162,10 @@ def create_accessory(
             firearm_id=included_with_firearm_id,
         )
 
+    compatible_firearms = _get_owned_firearms(
+        db, owner_id=owner_id, firearm_ids=compatible_firearm_ids,
+    )
+
     accessory = Accessory(
         owner_id=owner_id,
         name=name,
@@ -151,6 +179,7 @@ def create_accessory(
         purchase_location=purchase_location,
         firearm_id=firearm_id,
         included_with_firearm_id=included_with_firearm_id,
+        compatible_firearms=compatible_firearms,
         storage_location=storage_location,
         notes=notes,
     )
@@ -183,6 +212,7 @@ def update_accessory(
     purchase_location: str | None = None,
     firearm_id: UUID | None = None,
     included_with_firearm_id: UUID | None = None,
+    compatible_firearm_ids: list[UUID] | None = None,
     storage_location: str | None = None,
     notes: str | None = None,
 ) -> Accessory:
@@ -247,6 +277,16 @@ def update_accessory(
             firearm_id=included_with_firearm_id,
         )
 
+    compatible_firearms = _get_owned_firearms(
+        db, owner_id=owner_id, firearm_ids=compatible_firearm_ids,
+    )
+    previous_compatible_ids = sorted(
+        str(firearm.id)
+        for firearm in accessory.compatible_firearms
+        if firearm.owner_id == owner_id
+    )
+    new_compatible_ids = sorted(str(firearm.id) for firearm in compatible_firearms)
+
     changes = {}
 
     fields = {
@@ -284,6 +324,13 @@ def update_accessory(
 
             setattr(accessory, field_name, new_value)
 
+    if previous_compatible_ids != new_compatible_ids:
+        changes["compatible_firearm_ids"] = {
+            "old": previous_compatible_ids,
+            "new": new_compatible_ids,
+        }
+        accessory.compatible_firearms = compatible_firearms
+
     if not changes:
         return accessory
 
@@ -306,3 +353,58 @@ def update_accessory(
         raise
 
     return accessory
+
+
+def get_compatible_firearms(
+    db: Session,
+    *,
+    owner_id: UUID,
+    accessory_id: UUID,
+) -> list[Firearm]:
+    """Return only firearms belonging to the accessory's owner."""
+    return db.scalars(
+        select(Firearm)
+        .join(
+            accessory_firearm_compatibilities,
+            accessory_firearm_compatibilities.c.firearm_id == Firearm.id,
+        )
+        .join(
+            Accessory,
+            accessory_firearm_compatibilities.c.accessory_id == Accessory.id,
+        )
+        .options(joinedload(Firearm.manufacturer), joinedload(Firearm.caliber))
+        .where(
+            accessory_firearm_compatibilities.c.accessory_id == accessory_id,
+            Accessory.owner_id == owner_id,
+            Firearm.owner_id == owner_id,
+        )
+        .order_by(Firearm.model, Firearm.id)
+    ).all()
+
+
+def get_compatible_accessories(
+    db: Session,
+    *,
+    owner_id: UUID,
+    firearm_id: UUID,
+) -> list[Accessory]:
+    """Return only currently owned accessory records belonging to the owner."""
+    return db.scalars(
+        select(Accessory)
+        .join(
+            accessory_firearm_compatibilities,
+            accessory_firearm_compatibilities.c.accessory_id == Accessory.id,
+        )
+        .join(
+            Firearm,
+            accessory_firearm_compatibilities.c.firearm_id == Firearm.id,
+        )
+        .options(joinedload(Accessory.manufacturer))
+        .where(
+            accessory_firearm_compatibilities.c.firearm_id == firearm_id,
+            Accessory.owner_id == owner_id,
+            Firearm.owner_id == owner_id,
+            Accessory.ownership_status == "owned",
+        )
+        .order_by(Accessory.name, Accessory.model, Accessory.id)
+    ).all()

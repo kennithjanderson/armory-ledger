@@ -19,6 +19,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from app.models.accessory_firearm_compatibility import accessory_firearm_compatibilities
 
 
 class FirearmStatus(str, enum.Enum):
@@ -187,3 +188,8 @@ class Firearm(Base):
     owner = relationship("User")
     manufacturer = relationship("Organization")
     caliber = relationship("Caliber")
+    compatible_accessories = relationship(
+        "Accessory",
+        secondary=accessory_firearm_compatibilities,
+        back_populates="compatible_firearms",
+    )

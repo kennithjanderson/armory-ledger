@@ -193,6 +193,35 @@
         </div>
 
         <div class="form-field form-field-wide">
+            <span class="form-label">Compatible with</span>
+            <details class="compatibility-picker" id="compatible-firearms-picker">
+                <summary>
+                    <span>Choose compatible firearms</span>
+                    <span class="compatibility-selection-count" id="compatibility-selection-count">0 selected</span>
+                </summary>
+                <div class="compatibility-picker-content">
+                    <p class="form-help">Compatibility describes fit. It does not change where the accessory is installed or stored, or which firearm it came with.</p>
+                    {% if firearms %}
+                    <label for="compatible-firearm-search">Find a firearm</label>
+                    <input type="search" id="compatible-firearm-search" autocomplete="off" placeholder="Search your firearms...">
+                    <fieldset class="compatibility-options" id="compatible-firearm-options">
+                        <legend class="visually-hidden">Select compatible firearms</legend>
+                        {% for firearm in firearms %}
+                        {% set firearm_label = ((firearm.manufacturer.name ~ ' ') if firearm.manufacturer else '') ~ firearm.model %}
+                        <label class="compatibility-option" data-search="{{ (firearm_label ~ ' ' ~ (firearm.caliber.name if firearm.caliber else '') ~ ' ' ~ firearm.status.value) | lower }}">
+                            <input type="checkbox" class="compatible-firearm-checkbox" value="{{ firearm.id }}" {% if firearm.id in compatible_firearm_ids %}checked{% endif %}>
+                            <span><strong>{{ firearm_label }}</strong><small>{{ firearm.caliber.name if firearm.caliber else 'Caliber not recorded' }} · {{ firearm.status.value | replace('_', ' ') | title }}</small></span>
+                        </label>
+                        {% endfor %}
+                    </fieldset>
+                    {% else %}
+                    <p class="record-empty-value">Add a firearm before assigning compatibility.</p>
+                    {% endif %}
+                </div>
+            </details>
+        </div>
+
+        <div class="form-field form-field-wide">
             <label for="notes">Notes</label>
 
             <textarea

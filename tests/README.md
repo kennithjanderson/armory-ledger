@@ -96,6 +96,18 @@ stored by the firearm endpoints, validates ORM relationship disambiguation, and
 parses the affected Jinja forms. It does not replace authenticated HTTP tests or browser
 acceptance, and it does not apply the migration to an application database.
 
+## Accessory/firearm compatibility
+
+`test_accessory_compatibility.py` uses the synthetic in-memory fixture to cover
+owner validation on create/update, audit changes, quantity-aware firearm
+summaries, and queries that filter both sides of the association by owner. It
+checks the shared accessory projection's owner filter, renders the affected
+templates, and compiles the migration to PostgreSQL SQL without connecting to a
+database. It does not apply the migration or replace authenticated route and
+browser verification. Compatibility links stay with the source owner's records
+when inventory is transferred; the recipient can create links to their own
+firearm records.
+
 ## Inventory transfers and item purchase costs
 
 `test_inventory_transfers.py` uses the synthetic SQLite fixture to exercise

@@ -39,6 +39,25 @@ so installations using another OIDC provider continue to operate. Exact
 Authentik API permissions, credential storage, and supported versions remain
 implementation decisions to resolve before that integration is built.
 
+## Accessory compatibility UX — confirmed 2026-11-30
+
+Compatibility is a separate many-to-many relationship between an owner's
+accessory records and that same owner's firearm records. Manage it on accessory
+create/edit forms; show it in collapsed sections on accessory and firearm
+details. Firearm details summarize distinct accessory records and total physical
+items (for example, `6 records · 21 items`); the expanded list shows each record
+once with its quantity. Current installation/storage and `included with`
+provenance remain independent. Compatibility alone never changes placement or
+automatically includes an accessory in a transfer. Shared detail pages may show
+the counterpart section only when the corresponding section grant permits it.
+
+Confirmed implementation behavior: compatibility links are local to the
+owner's inventory and are not copied through a transfer. A recipient can create
+links to their own firearm records after acceptance. This avoids linking records
+across owner boundaries; compatibility does not imply that the item is installed
+or selected for transfer. The owner accepted this behavior after the synthetic
+transfer test and browser review on 2026-11-30.
+
 ## Static asset cache policy — confirmed 2026-11-30
 
 Static asset URLs use only the application version as their query cache key

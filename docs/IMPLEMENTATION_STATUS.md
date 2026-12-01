@@ -1,5 +1,24 @@
 # Armory Ledger Implementation Status
 
+## Owner-accepted — v0.1.8-dev.2 accessory compatibility (2026-11-30)
+
+Working-tree implementation adds an accessory-to-firearm compatibility
+association, owner-validated create/edit selection, collapsed compatibility
+sections on owner and permitted shared detail pages, and firearm summaries
+showing distinct records and total item quantity. Compatibility remains separate
+from installed/stored placement and `included with` provenance and does not
+affect transfers. Compatibility links remain with the owner's records and are
+not copied to the recipient on transfer; compatibility is not inferred from
+included/installed relationships. Migration `b784130f7a7f` follows
+`f62a19d30c84` and is applied in the development database. Eight focused
+compatibility tests and fourteen existing transfer tests pass in disposable
+network-isolated containers using synthetic SQLite data. The synthetic A/B
+transfer scenario included one additional 5.56 magazine acquired by B, since
+the request had B return four after receiving three. The development stack was
+rebuilt and healthy; `/health` reported healthy with the database connected.
+The owner confirmed browser acceptance on 2026-11-30. Python AST parsing,
+template parsing, JavaScript syntax checking, and `git diff --check` pass.
+
 ## Owner-accepted — v0.1.8-dev.1 Admin mobile layout cleanup (2026-11-30)
 
 The v0.1.8 development branch starts from committed v0.1.7 source tree

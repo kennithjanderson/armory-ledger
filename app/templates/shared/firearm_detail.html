@@ -18,6 +18,31 @@
         <div class="record-detail-item"><span class="firearm-detail-label">Caliber</span><span class="record-detail-value">{{ firearm.caliber.name if firearm.caliber else 'Not specified' }}</span></div>
         {% if recorded_rounds is not none %}<div class="record-detail-item"><span class="firearm-detail-label">Recorded Rounds Fired</span><span class="record-detail-value">{{ recorded_rounds }}</span></div>{% endif %}
     </div>
+    {% if can_view_accessories %}
+    <details class="record-detail-card compatibility-disclosure">
+        <summary>
+            <span class="compatibility-disclosure-title">
+                <span class="page-marker">EQUIPMENT</span>
+                <strong>Compatible accessories</strong>
+            </span>
+            <span class="compatibility-selection-count">{{ compatible_accessories | length }} records · {{ compatible_accessory_item_count }} items</span>
+        </summary>
+        <div class="compatibility-disclosure-content">
+            {% if compatible_accessories %}
+            <ul class="compatibility-record-list">
+                {% for accessory in compatible_accessories %}
+                <li>
+                    <a class="firearm-view-link" href="/accessories/shared/{{ owner.id }}/{{ accessory.id }}">{% if accessory.manufacturer %}{{ accessory.manufacturer.name }} {% endif %}{{ accessory.name }}{% if accessory.model %} · {{ accessory.model }}{% endif %}</a>
+                    <span>Quantity {{ accessory.quantity }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="record-empty-value">No accessories are marked compatible with this firearm.</p>
+            {% endif %}
+        </div>
+    </details>
+    {% endif %}
     <p class="shared-record-owner">{{ owner.display_name }}’s Firearm</p>
 </section>
 {% endblock %}

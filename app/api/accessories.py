@@ -5,7 +5,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core.config import settings
 from app.core.dependencies import get_current_user, get_db
@@ -16,6 +16,7 @@ from app.models.organization import ManufacturerProfile, Organization
 from app.models.user import User
 from app.services.accessory_service import (
     create_accessory,
+    get_compatible_firearms,
     get_accessory,
     update_accessory,
 )
@@ -52,6 +53,7 @@ class AccessoryCreateRequest(BaseModel):
     purchase_location: str | None = Field(default=None, max_length=255)
     firearm_id: UUID | None = None
     included_with_firearm_id: UUID | None = None
+    compatible_firearm_ids: list[UUID] = Field(default_factory=list)
     storage_location: str | None = Field(default=None, max_length=255)
     notes: str | None = None
 
@@ -92,6 +94,15 @@ def _get_selectable_manufacturer(
             ManufacturerProfile.is_selectable.is_(True),
         )
     )
+
+
+def _firearm_choices(db: Session, owner_id: UUID) -> list[Firearm]:
+    return db.scalars(
+        select(Firearm)
+        .options(joinedload(Firearm.manufacturer), joinedload(Firearm.caliber))
+        .where(Firearm.owner_id == owner_id)
+        .order_by(Firearm.model.asc(), Firearm.id)
+    ).all()
 
 
 @router.get("/")
@@ -151,11 +162,7 @@ async def accessory_new(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    firearms = db.scalars(
-        select(Firearm)
-        .where(Firearm.owner_id == current_user.id)
-        .order_by(Firearm.model.asc())
-    ).all()
+    firearms = _firearm_choices(db, current_user.id)
 
     return templates.TemplateResponse(
         request=request,
@@ -164,6 +171,7 @@ async def accessory_new(
             request,
             current_user,
             firearms=firearms,
+            compatible_firearm_ids=set(),
         ),
     )
 
@@ -279,6 +287,7 @@ async def accessory_create(
             purchase_location=payload.purchase_location,
             firearm_id=payload.firearm_id,
             included_with_firearm_id=payload.included_with_firearm_id,
+            compatible_firearm_ids=payload.compatible_firearm_ids,
             storage_location=payload.storage_location,
             notes=payload.notes,
         )
@@ -332,6 +341,7 @@ async def accessory_update(
             purchase_location=payload.purchase_location,
             firearm_id=payload.firearm_id,
             included_with_firearm_id=payload.included_with_firearm_id,
+            compatible_firearm_ids=payload.compatible_firearm_ids,
             storage_location=payload.storage_location,
             notes=payload.notes,
         )
@@ -373,11 +383,11 @@ async def accessory_edit(
             detail="Accessory not found.",
         )
 
-    firearms = db.scalars(
-        select(Firearm)
-        .where(Firearm.owner_id == current_user.id)
-        .order_by(Firearm.model.asc())
-    ).all()
+    firearms = _firearm_choices(db, current_user.id)
+    compatible_firearm_ids = {
+        firearm.id for firearm in accessory.compatible_firearms
+        if firearm.owner_id == current_user.id
+    }
 
     return templates.TemplateResponse(
         request=request,
@@ -387,6 +397,7 @@ async def accessory_edit(
             current_user,
             accessory=accessory,
             firearms=firearms,
+            compatible_firearm_ids=compatible_firearm_ids,
         ),
     )
 
@@ -417,6 +428,9 @@ async def accessory_detail(
             request,
             current_user,
             accessory=accessory,
+            compatible_firearms=get_compatible_firearms(
+                db, owner_id=current_user.id, accessory_id=accessory.id,
+            ),
         ),
     )
 
@@ -441,6 +455,8 @@ async def shared_accessory_detail(
             joinedload(Accessory.manufacturer),
             joinedload(Accessory.firearm).joinedload(Firearm.manufacturer),
             joinedload(Accessory.included_with_firearm).joinedload(Firearm.manufacturer),
+            selectinload(Accessory.compatible_firearms).joinedload(Firearm.manufacturer),
+            selectinload(Accessory.compatible_firearms).joinedload(Firearm.caliber),
         )
         .where(Accessory.id == accessory_id, Accessory.owner_id == owner.id)
     )
@@ -451,6 +467,12 @@ async def shared_accessory_detail(
         name="shared/accessory_detail.html",
         context=_template_context(
             request, current_user, owner=owner,
-            accessory=accessory_read_view(accessory, owner_id=owner.id),
+            accessory=accessory_read_view(
+                accessory,
+                owner_id=owner.id,
+                compatible_firearms=get_compatible_firearms(
+                    db, owner_id=owner.id, accessory_id=accessory.id,
+                ),
+            ),
         ),
     )

@@ -31,6 +31,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const storageLocation = document.getElementById("storage-location");
     const includedWithFirearmId = document.getElementById("included-with-firearm-id");
     const includedWithFirearmField = document.getElementById("included-with-firearm-field");
+    const compatibleFirearmSearch = document.getElementById("compatible-firearm-search");
+    const compatibleFirearmOptions = document.getElementById("compatible-firearm-options");
+    const compatibilitySelectionCount = document.getElementById("compatibility-selection-count");
 
     const formMode = accessoryForm?.dataset.mode || "create";
     const accessoryId = accessoryForm?.dataset.accessoryId || null;
@@ -78,6 +81,33 @@ document.addEventListener("DOMContentLoaded", () => {
     function optionalValue(value) {
         const cleaned = value.trim();
         return cleaned || null;
+    }
+
+    function selectedCompatibleFirearmIds() {
+        if (!compatibleFirearmOptions) {
+            return [];
+        }
+        return Array.from(
+            compatibleFirearmOptions.querySelectorAll(".compatible-firearm-checkbox:checked")
+        ).map(checkbox => checkbox.value);
+    }
+
+    function updateCompatibilitySelectionCount() {
+        if (!compatibilitySelectionCount) {
+            return;
+        }
+        const count = selectedCompatibleFirearmIds().length;
+        compatibilitySelectionCount.textContent = `${count} selected`;
+    }
+
+    function filterCompatibleFirearms() {
+        if (!compatibleFirearmOptions || !compatibleFirearmSearch) {
+            return;
+        }
+        const query = compatibleFirearmSearch.value.trim().toLocaleLowerCase();
+        compatibleFirearmOptions.querySelectorAll(".compatibility-option").forEach(option => {
+            option.hidden = query !== "" && !option.dataset.search.includes(query);
+        });
     }
 
 
@@ -550,6 +580,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             selectedFirearmId,
                         included_with_firearm_id:
                             includedWithFirearmId.value || null,
+                        compatible_firearm_ids: selectedCompatibleFirearmIds(),
                         storage_location:
                             selectedStorageLocation,
                         notes:
@@ -616,6 +647,14 @@ document.addEventListener("DOMContentLoaded", () => {
         updateLocationFields
     );
     includedWithFirearmId.addEventListener("change", updateLocationFields);
+
+    if (compatibleFirearmOptions) {
+        compatibleFirearmOptions.addEventListener("change", updateCompatibilitySelectionCount);
+    }
+    if (compatibleFirearmSearch) {
+        compatibleFirearmSearch.addEventListener("input", filterCompatibleFirearms);
+    }
+    updateCompatibilitySelectionCount();
 
     modalSave.addEventListener(
         "click",

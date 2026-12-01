@@ -198,6 +198,30 @@
 
     </div>
 
+    <details class="record-detail-card compatibility-disclosure">
+        <summary>
+            <span class="compatibility-disclosure-title">
+                <span class="page-marker">EQUIPMENT</span>
+                <strong>Compatible with</strong>
+            </span>
+            <span class="compatibility-selection-count">{{ compatible_firearms | length }} firearms</span>
+        </summary>
+        <div class="compatibility-disclosure-content">
+            {% if compatible_firearms %}
+            <ul class="compatibility-record-list">
+                {% for firearm in compatible_firearms %}
+                <li>
+                    <a class="firearm-view-link" href="/firearms/{{ firearm.id }}">{% if firearm.manufacturer %}{{ firearm.manufacturer.name }} {% endif %}{{ firearm.model }}</a>
+                    <span>{{ firearm.caliber.name if firearm.caliber else 'Caliber not recorded' }} · {{ firearm.status.value | replace('_', ' ') | title }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="record-empty-value">No compatible firearms have been selected.</p>
+            {% endif %}
+        </div>
+    </details>
+
 </section>
 
 {% endblock %}

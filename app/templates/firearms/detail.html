@@ -246,6 +246,30 @@
         {% endif %}
     </div>
 
+    <details class="record-detail-card compatibility-disclosure">
+        <summary>
+            <span class="compatibility-disclosure-title">
+                <span class="page-marker">EQUIPMENT</span>
+                <strong>Compatible accessories</strong>
+            </span>
+            <span class="compatibility-selection-count">{{ compatible_accessories | length }} records · {{ compatible_accessory_item_count }} items</span>
+        </summary>
+        <div class="compatibility-disclosure-content">
+            {% if compatible_accessories %}
+            <ul class="compatibility-record-list">
+                {% for accessory in compatible_accessories %}
+                <li>
+                    <a class="firearm-view-link" href="/accessories/{{ accessory.id }}">{% if accessory.manufacturer %}{{ accessory.manufacturer.name }} {% endif %}{{ accessory.name }}{% if accessory.model %} · {{ accessory.model }}{% endif %}</a>
+                    <span>Quantity {{ accessory.quantity }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="record-empty-value">No accessories are marked compatible with this firearm.</p>
+            {% endif %}
+        </div>
+    </details>
+
     <div class="record-detail-card">
         <div class="record-detail-header">
             <div>

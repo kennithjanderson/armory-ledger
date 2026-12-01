@@ -17,6 +17,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from app.models.accessory_firearm_compatibility import accessory_firearm_compatibilities
 
 
 class Accessory(Base):
@@ -138,4 +139,9 @@ class Accessory(Base):
     firearm = relationship("Firearm", foreign_keys=[firearm_id])
     included_with_firearm = relationship(
         "Firearm", foreign_keys=[included_with_firearm_id]
+    )
+    compatible_firearms = relationship(
+        "Firearm",
+        secondary=accessory_firearm_compatibilities,
+        back_populates="compatible_accessories",
     )

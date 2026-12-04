@@ -83,7 +83,7 @@ paths commit explicitly, with rollback handling in many services.
 | `/api/dashboard/quotes`, `/api/settings/dashboard-quotes` | Authenticated active quote feed and account-scoped quote display preference |
 | `/help` | Authenticated self-paced guide and launch point for the optional guided tour |
 | `/reference/calibers` | Authenticated shared caliber creation |
-| `/admin*` | Admin landing, account identities, references, manufacturer/caliber alias and canonical-name management, announcement and dashboard quote management |
+| `/admin*` | Admin landing, account identities, references, manufacturer/caliber alias and canonical-name management, announcement and dashboard quote management, optional plugins and Authentik invitations |
 | `/about` | Authenticated About / Privacy page |
 
 GET handlers generally render HTML; POST/PUT handlers accept JSON. Business
@@ -101,6 +101,11 @@ row templates. New and edit range sessions share `range/new.html` and
 `range-form.js`. `main_templates.py` supplies formatting filters and an
 authenticated announcement context processor using a separate database session.
 Static asset URLs include the application version for cache busting.
+The optional Authentik invitation integration is configured in the Admin UI and
+is separate from the OIDC login client. Its token is encrypted in the existing
+`system_settings` store with `ARMORY_SECRET_KEY`. Armory-Admin-only routes
+create/send Authentik enrollment invitations; the integration does not manage
+users or permissions and does not persist invitation records in Armory Ledger.
 The guided tour follows ordinary authenticated page routes using the existing
 signed session. Inventory list pages keep their normal owner and accepted-share
 projections; shared owner sections remain collapsed unless the user opens one.

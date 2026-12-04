@@ -76,10 +76,22 @@ presentation change only and must preserve the identity-only Admin view.
 The Plugins area may host additional integrations in the future, but the
 Authentik integration is limited to creating and sending enrollment invitations.
 OIDC login remains configured through the deployment environment. The plugin
-does not administer users, groups, roles, or permissions, and must be optional
-so installations using another OIDC provider continue to operate. Exact
-Authentik API permissions, credential storage, and supported versions remain
-implementation decisions to resolve before that integration is built.
+does not administer users, groups, roles, or permissions, and is optional so
+installations can leave it disabled without changing startup or sign-in.
+
+For the first implementation, the Authentik base URL, API token, and invitation
+flow UUID are configurable in the Admin Plugins page. The token is encrypted in
+the existing `SystemSetting` JSON value using `ARMORY_SECRET_KEY`; it is not
+returned to the browser. The existing key must be configured and preserved. Use
+a dedicated service account and grant the narrow invitation-create and
+invitation-email permissions available in the installed Authentik release;
+exact permission names can vary by release and must be checked on that instance.
+The plugin targets Authentik API v3, creates a single-use invite with a
+seven-day expiry and email fixed data, then calls Authentik's invitation email
+endpoint. The enrollment flow and Authentik email delivery must be configured
+by the operator. The integration does not assign Armory Ledger groups/roles,
+create local user records, or bypass normal OIDC sign-in. No schema migration
+or local invite audit table is added in this checkpoint.
 
 ## Accessory compatibility UX — confirmed 2026-11-30
 

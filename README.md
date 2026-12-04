@@ -29,6 +29,8 @@ Armory Ledger includes:
   scheduling, automatic-backup retention, and persistent local backup storage.
 - An in-app notification center and optional email notifications, including
   per-lot ammunition thresholds and administrator-only system notices.
+- An optional Armory Admin Authentik invitation plugin; OIDC sign-in and user
+  permissions remain configured separately.
 
 See the [changelog](app/content/changelog.json) and
 [v0.1.4 operations guide](docs/V0.1.4-OPERATIONS.md) for release details and
@@ -44,7 +46,9 @@ the main inventory sections.
 - An SMTP relay only if email notifications are wanted. In-app notifications
   do not require SMTP.
 
-Authentik and Cloudflare Tunnel are supported examples, not requirements.
+Authentik and Cloudflare Tunnel are supported examples, not requirements. The
+Authentik invitation plugin is optional and is not required for sign-in; other
+OIDC deployments can leave it disabled.
 Armory Ledger can sit behind a reverse proxy or another ingress provider. Keep
 PostgreSQL on a private Docker network and expose the application through a
 trusted HTTPS ingress for remote use.

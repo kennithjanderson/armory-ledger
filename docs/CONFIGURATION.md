@@ -37,7 +37,7 @@ that file for the PostgreSQL substitutions below.
 | `OIDC_REDIRECT_URI` | Operator supplied | Public callback URL registered with the provider, normally `https://your-host/auth/callback`. |
 | `SESSION_SECRET` | Generated on fresh setup | Starlette session-cookie signing secret. Changing it invalidates current signed sessions. |
 | `ARMORY_BACKUP_ENCRYPTION_KEY` | Generated on fresh setup | Required for backup, import, and restore. Canonical URL-safe base64 of exactly 32 random bytes for AES-256-GCM. Keep a protected off-host copy; changing or losing it makes dependent archives unrecoverable. |
-| `ARMORY_SECRET_KEY` | Generated on fresh setup; otherwise preserve | Separate Fernet key used to encrypt the SMTP password stored in the application database. It is not the backup key. Losing/changing it prevents decryption of stored SMTP credentials. |
+| `ARMORY_SECRET_KEY` | Generated on fresh setup; otherwise preserve | Separate Fernet key used to encrypt SMTP credentials and the optional Authentik API token stored in the application database. It is not the backup key. Losing/changing it prevents decryption of stored credentials. |
 | `ARMORY_BACKUP_DIR` | Defaulted | Container path for backup storage; default `/var/lib/armory/backups`. |
 | `ARMORY_TIMEZONE` | Defaulted | IANA timezone used by backup scheduling; default `UTC`. |
 | `ARMORY_WORKER_ENABLED` | Defaulted | Enables the in-process durable-operation, email, backup, and daily update-check worker; default `true`. |
@@ -105,6 +105,33 @@ there is no separate mail container.
 The optional `ARMORY_OPERATOR_NAME`, `ARMORY_SUPPORT_EMAIL`, and
 `ARMORY_SUPPORT_URL` values may remain blank. Unset values are omitted from the
 About / Privacy page.
+
+### Optional Authentik invitation plugin
+
+The Admin → Plugins → Invite Users integration is independent of OIDC login.
+Configure its HTTPS base URL, enrollment flow UUID, and API token in the Admin
+Plugins page. Until all three are configured, invitations remain unavailable
+without affecting startup or sign-in. The API token is encrypted in the
+`system_settings` database row using `ARMORY_SECRET_KEY`; it is never returned to
+the browser after saving. Configure this existing application encryption key
+before saving the token, and preserve it across upgrades and restores. When
+configured, the plugin calls Authentik API v3 to create a
+single-use invitation restricted to the configured flow, prefills its email
+address, gives it a seven-day expiry, and asks Authentik to send the invitation
+email. Authentik's own email delivery must be configured; the Armory Ledger SMTP
+settings do not send this enrollment email.
+
+Create an Authentik service account and API token for this integration, grant
+only the invitation-create and invitation-send permissions supported by your
+Authentik version, and enter its token in the Admin Plugins page. Do not use a
+superuser token. Configure the instance base URL and the enrollment flow UUID
+(not its slug). The flow must contain an Invitation
+Stage and should be invitation-only if open enrollment is not desired. The
+integration does not assign groups or roles; configure those in the Authentik
+enrollment flow. API permissions vary by Authentik version, so verify the
+service-account permissions against that instance's `/api/v3/schema/` and
+permission UI before enabling the plugin. API calls require HTTPS with
+certificate verification, use a 10-second timeout, and do not follow redirects.
 
 ## Validation
 

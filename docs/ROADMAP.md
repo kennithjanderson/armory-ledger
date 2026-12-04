@@ -644,16 +644,23 @@ the application version without manually maintained suffixes. The development
 rebuild helper supports an optional Cloudflare purge scoped to the configured
 host's `/static/` prefix; its host-only API configuration is not yet supplied.
 
-#### v0.1.8-dev.4 — Admin Plugins and Authentik Invitation integration (next)
+#### v0.1.8-dev.4 — Admin Plugins and Authentik Invitation integration (complete 2026-12-03)
 
 The Plugins area is intended to host optional integrations that may be added in
 future releases. The first Authentik integration is limited to creating and
 sending enrollment invitations. OIDC sign-in configuration remains in the
 deployment environment, and this integration does not manage identities,
 groups, roles, or permissions. Installations using other OIDC providers must
-continue to work with the plugin disabled. Define API credential storage,
-invitation-flow configuration, supported Authentik versions, and least-privilege
-permissions before implementation.
+continue to work with the plugin disabled. Authentik base URL, service-account
+API token, and enrollment flow UUID are configured in the Admin UI; the token is
+encrypted in the existing system settings row using `ARMORY_SECRET_KEY`. It
+targets Authentik API v3 and uses only invitation create/send operations.
+Operators must verify the narrow permissions available in their Authentik
+version and configure Authentik email plus an invitation-enabled enrollment
+flow. Invitations are single-use, email-prefilled, and expire after seven days.
+No schema migration was required. Eleven focused tests pass, the development app
+was rebuilt and reported healthy, and the owner confirmed the invitation email
+arrived. The checkpoint is complete by owner acceptance.
 
 #### v0.1.8-dev.2 — Accessory compatibility (complete 2026-11-30)
 

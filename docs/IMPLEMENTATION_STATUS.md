@@ -1,5 +1,27 @@
 # Armory Ledger Implementation Status
 
+## Owner-accepted — v0.1.8-dev.4 Admin Plugins and Authentik invitations (2026-12-03)
+
+The first optional plugin adds Admin-only Plugins and Invite Users pages and
+invites through Authentik API v3. The base URL, flow UUID, and token are
+configured in the Admin UI; the token is encrypted in `system_settings` with the
+existing `ARMORY_SECRET_KEY` and never returned to the browser. Incomplete
+configuration leaves the integration unavailable without affecting startup or
+OIDC login. Invitation create/send requests use a single-use, seven-day invite
+with the recipient email prefilled. Authentik must have its own email and
+invitation flow configured. No schema migration is required. Focused service,
+storage-encryption and server-side route-boundary tests pass (11 tests) in a
+temporary network-isolated container with source mounted read-only. Python AST
+parsing, Jinja parsing of all affected templates, JavaScript syntax checking, and
+`git diff --check` pass. The development rebuild completed without a new schema
+migration; the app and database report healthy. The owner confirmed the test
+invitation email arrived and accepted Dev.4. The integration does not create
+accounts or manage groups, roles, or permissions.
+
+Development baseline: branch `develop/v0.1.8`, starting at Dev.3 commit
+`9e8c12a6c5c37ac0968d79d8ebd682aafbb4b940`. Four pre-existing user instruction
+files remain untracked and untouched. The branch has no configured upstream.
+
 ## Owner-accepted — v0.1.8-dev.3 Liberty & Legacy dashboard quotations (2026-12-03)
 
 The implementation adds the global quote model, one-time seed migration

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Invite Users | {{ app_name }}{% endblock %}
+{% block content %}
+<a href="/admin/plugins" class="record-back">← Admin Plugins</a>
+<section class="page-heading"><h1>Invite a user</h1><p>Create a single-use enrollment invitation in Authentik.</p></section>
+<div class="heritage-rule" aria-hidden="true"><span class="rule-blue"></span><span class="rule-ivory"></span><span class="rule-red"></span></div>
+{% include "partials/admin_navigation.html" %}
+{% if authentik.configured %}
+<section class="operations-card">
+    <p>Authentik will send the invitation email using its configured email settings. Armory Ledger's SMTP settings are separate and are not used for this message.</p>
+    <p>The invitation is restricted to the configured enrollment flow, can be used once, and expires after seven days. User and group permissions remain controlled by your OIDC and Authentik flow configuration.</p>
+    <form id="authentik-invitation-form" data-csrf-token="{{ csrf_token }}">
+        <div class="operations-grid"><label><span>Recipient email</span><input type="email" name="email" autocomplete="email" maxlength="254" required></label></div>
+        <p id="authentik-invitation-result" class="operation-message" role="status" aria-live="polite"></p>
+        <div class="operations-actions"><button class="button-primary" type="submit">Create and send invitation</button></div>
+    </form>
+</section>
+{% else %}
+<section class="operations-card"><h2>Integration unavailable</h2><p>Ask the installation operator to configure the optional Authentik invitation integration. Sign-in and other application features continue to work without it.</p></section>
+{% endif %}
+<script src="/static/js/admin-authentik-invitations.js?v={{ app_version }}" defer></script>
+{% endblock %}

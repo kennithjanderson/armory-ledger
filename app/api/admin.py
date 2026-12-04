@@ -31,6 +31,12 @@ from app.services.manufacturer_service import (
     rename_manufacturer,
 )
 from app.services.caliber_service import add_caliber_alias, delete_caliber_alias, rename_caliber
+from app.services.authentik_invitation_service import (
+    AuthentikInvitationError,
+    public_authentik_settings,
+    save_authentik_settings,
+    send_authentik_invitation,
+)
 
 
 router = APIRouter(prefix="/admin", tags=["administration"], dependencies=[Depends(require_admin)])
@@ -52,6 +58,10 @@ class CaliberNameRequest(BaseModel):
     name: str = Field(min_length=1, max_length=100)
 
 
+class AuthentikInvitationRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+
+
 def render(request, current_user, template, **context):
     response = templates.TemplateResponse(
         request=request, name=template,
@@ -68,6 +78,66 @@ def render(request, current_user, template, **context):
 @router.get("")
 def index(request: Request, current_user: User = Depends(require_admin)):
     return render(request, current_user, "admin/index.html")
+
+
+@router.get("/plugins")
+def plugins(
+    request: Request, current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    return render(
+        request, current_user, "admin/plugins.html",
+        authentik=public_authentik_settings(db, settings.armory_secret_key),
+    )
+
+
+@router.get("/invitations")
+def authentik_invitations(
+    request: Request, current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    return render(
+        request, current_user, "admin/invitations.html",
+        authentik=public_authentik_settings(db, settings.armory_secret_key),
+    )
+
+
+@router.get("/plugins/authentik/settings")
+def authentik_plugin_settings(
+    current_user: User = Depends(require_admin), db: Session = Depends(get_db),
+):
+    return public_authentik_settings(db, settings.armory_secret_key)
+
+
+@router.put(
+    "/plugins/authentik/settings",
+    dependencies=[Depends(require_csrf)],
+)
+def authentik_plugin_settings_save(
+    payload: dict, current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    try:
+        return save_authentik_settings(db, payload, settings.armory_secret_key)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.post(
+    "/invitations",
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(require_csrf)],
+)
+def authentik_invitation_create(
+    payload: AuthentikInvitationRequest,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    try:
+        send_authentik_invitation(db, payload.email, settings.armory_secret_key)
+    except AuthentikInvitationError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    return {"success": True, "message": "Authentik accepted the invitation email request."}
 
 
 @router.get("/users")

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Admin Plugins | {{ app_name }}{% endblock %}
+{% block content %}
+<a href="/admin" class="record-back">← Administration</a>
+<section class="page-heading"><h1>Plugins</h1><p>Optional integrations for this Armory Ledger installation.</p></section>
+<div class="heritage-rule" aria-hidden="true"><span class="rule-blue"></span><span class="rule-ivory"></span><span class="rule-red"></span></div>
+{% include "partials/admin_navigation.html" %}
+<section class="operations-card">
+    <h2>Authentik invitations</h2>
+    {% if authentik.configured %}
+    <p>The invitation integration is configured. Armory Admins can ask Authentik to create and email a single-use enrollment invitation.</p>
+    <p><a class="button-primary button-link" href="/admin/invitations">Invite a user</a></p>
+    {% else %}
+    <p>Not configured. This optional integration does not affect sign-in. Configure its environment settings and restart the application to enable it.</p>
+    <p>Authentik invitations are sent by Authentik. Its own email delivery and invitation-enabled enrollment flow must be configured there.</p>
+    {% endif %}
+    <p class="operations-notice">This integration only creates invitations. It does not create, disable, delete, or manage users, groups, roles, or permissions.</p>
+</section>
+<section class="operations-card">
+    <h2>Plugin settings</h2>
+    <p>These settings apply only to Authentik invitation requests. OIDC sign-in remains configured separately.</p>
+    <p id="authentik-plugin-key-state" class="operations-notice" role="status">
+        {% if authentik.key_configured %}
+        The application encryption key is configured. The API token is stored encrypted and is never displayed after saving.
+        {% else %}
+        ARMORY_SECRET_KEY is not configured. Add the application encryption key to the deployment environment and rebuild before saving an API token.
+        {% endif %}
+    </p>
+    <form id="authentik-plugin-settings" data-csrf-token="{{ csrf_token }}">
+        <div class="operations-grid">
+            <label><span>Authentik base URL (HTTPS)</span><input name="api_url" type="url" placeholder="https://auth.example.org" maxlength="500" required></label>
+            <label><span>Enrollment flow UUID</span><input name="flow_uuid" inputmode="text" autocomplete="off" placeholder="UUID from Authentik" maxlength="36" required></label>
+            <label class="form-field-wide"><span>API token (leave blank to keep the saved token)</span><input name="api_token" type="password" autocomplete="new-password" maxlength="4096"></label>
+        </div>
+        <div class="operations-actions">
+            <label class="operations-inline-check"><input name="clear_api_token" type="checkbox"> Clear saved API token</label>
+            <button class="button-primary" type="submit">Save plugin settings</button>
+            <span id="authentik-plugin-token-state" class="operations-notice">{% if authentik.token_usable %}API token saved.{% elif authentik.token_set %}A saved token needs review or replacement.{% else %}No API token saved.{% endif %}</span>
+        </div>
+        <p id="authentik-plugin-result" class="operation-message" role="status" aria-live="polite"></p>
+    </form>
+    <p class="operations-notice">Use a dedicated Authentik service account with only invitation permissions. Authentik must be configured to send its own invitation email, and the selected flow must contain an Invitation Stage.</p>
+</section>
+<script src="/static/js/admin-authentik-plugin.js?v={{ app_version }}" defer></script>
+{% endblock %}

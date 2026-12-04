@@ -2,22 +2,37 @@
 
 ## v0.1.8 release preparation — source updated 2026-12-03
 
-The application version is set to 0.1.8 and the public changelog now includes
-the completed v0.1.8 features, dated 2026-12-03 as requested. The v0.1.7
-changelog date is corrected to 2026-11-30, matching its completed release
-schedule. Neither entry is labeled as scheduled or unreleased. These changelog
-dates do not themselves prove publication. The focused changelog test was
-passed (2 tests) in a disposable network-isolated container with this checkout
-mounted read-only; the host Python lacks application test dependencies. JSON
-parsing, changelog service assertions, Python AST parsing, and `git diff --check`
-also pass. Full release validation remains necessary before candidate creation.
+The application version is set to 0.1.8 and the public changelog includes the
+completed v0.1.8 features, dated 2026-12-03 as requested. The v0.1.7 date is
+corrected to 2026-11-30, matching its completed release schedule. Neither entry
+is labeled as scheduled or unreleased. These dates do not themselves prove
+publication.
+
+An initial approved validation failed in the Python stage because host test
+dependencies differed from those inside the candidate image. Running the suite
+against the candidate's exact dependencies exposed a second issue: the minimal
+runtime image intentionally has no Git, while release-workflow tests create
+temporary Git repositories. The validator now builds a disposable test-runner
+layer from the exact candidate image and adds Git only to that layer. Python tests
+run there with source mounted read-only and database traffic confined to the
+validator's disposable PostgreSQL network; the candidate application image stays
+unchanged. Failure output is collected from the runner container before cleanup.
+
+Verification after these changes: all 264 Python tests passed in a disposable,
+network-isolated container; 2 opt-in PostgreSQL concurrency tests were skipped.
+All 58 JavaScript tests passed using the configured Node/Jinja helper environment.
+The dashboard quote test fixture now models a visible browser and the quote already
+rendered by the server. `git diff --check` passed. Full release validation against
+the final committed source tree, including PostgreSQL, migrations, startup health,
+and HTTP checks, remains pending exact-tree approval; no candidate or schedule has
+been created.
 
 All four planned v0.1.8 checkpoints are accepted and committed on
 `develop/v0.1.8`: Admin mobile layout (Dev.1), accessory compatibility (Dev.2),
 Dashboard quotations (Dev.3), and the Admin Plugins/Authentik invitation
 integration (Dev.4). The latest feature checkpoint is
-`9bc9cc3c5e3eba6ef4d05fd085c80fe7328c5605`. Release-metadata changes are being
-reviewed separately and do not claim that v0.1.8 has been published.
+`9bc9cc3c5e3eba6ef4d05fd085c80fe7328c5605`. Release preparation remains in
+progress and does not claim that v0.1.8 has been published.
 
 ## v0.1.8 development scope complete — owner accepted 2026-12-03
 

@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -63,17 +64,22 @@ def validate(root, target, config, *, results=None):
     results['static'] = 'passed'
     docker = config.get('docker', ['docker'])
     require(isinstance(docker, list) and all(isinstance(x, str) for x in docker), 'docker must be an argv list')
-    python = config.get('test_python', 'python3')
+    python_helpers = config.get('test_python', 'python3')
     node = config.get('node', 'node')
     name = 'armory-release-test-' + uuid.uuid4().hex
-    db_name, app_name, image = name + '-db', name + '-app', name + ':candidate'
+    db_name, app_name = name + '-db', name + '-app'
+    image, runner_image = name + ':candidate', name + ':test-runner'
     password = secrets.token_hex(24)
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHON=python)
+    # Python application tests run in the candidate image so they use the exact
+    # dependency set that was just built. The host Python remains a helper for
+    # JavaScript tests that render Jinja templates.
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHON=python_helpers)
     # Never inherit a previously configured application/test database URL.
     env.pop('ARMORY_TEST_POSTGRES_URL', None); env.pop('ARMORY_DISPOSABLE_POSTGRES', None)
     if config.get('node_path'):
         env['NODE_PATH'] = config['node_path']
     db_env = Path(root) / '.release-db.env'
+    python_env = Path(root) / '.release-python.env'
     app_env = Path(root) / '.release-app.env'
     created_network = False
     created = set()
@@ -82,6 +88,20 @@ def validate(root, target, config, *, results=None):
         stage('build')
         run([*docker, 'build', '--no-cache', '-t', image, '.'], cwd=root)
         created.add(image); results['build'] = 'passed'
+        # Release-workflow unit tests create temporary Git repositories. Keep the
+        # runtime application image minimal and add Git only in a disposable test
+        # runner layer that inherits the candidate's exact Python dependencies.
+        with tempfile.TemporaryDirectory(prefix='armory-release-test-runner-') as context:
+            dockerfile = Path(context) / 'Dockerfile'
+            dockerfile.write_text(
+                f'FROM {image}\n'
+                'USER root\n'
+                'RUN apt-get update && apt-get install -y --no-install-recommends git '
+                '&& rm -rf /var/lib/apt/lists/*\n'
+            )
+            run([*docker, 'build', '--no-cache', '-f', str(dockerfile),
+                 '-t', runner_image, context])
+        created.add(runner_image)
         stage('postgresql')
         # A non-internal bridge permits Docker to publish the localhost test ports.
         run([*docker, 'network', 'create', '--driver', 'bridge', name]); created_network = True
@@ -97,19 +117,42 @@ def validate(root, target, config, *, results=None):
                 time.sleep(1)
         else:
             raise ReleaseError('Disposable PostgreSQL did not become ready')
-        db_port = run([*docker, 'port', db_name, '5432/tcp']).rsplit(':', 1)[1]
+        db_binding = run([*docker, 'port', db_name, '5432/tcp'])
+        require(db_binding.startswith('127.0.0.1:'), 'Disposable PostgreSQL port is not bound to localhost')
         env['ARMORY_DISPOSABLE_POSTGRES'] = '1'
-        env['ARMORY_TEST_POSTGRES_URL'] = f'postgresql+psycopg://release_test:{password}@127.0.0.1:{db_port}/release_test'
-        # Tests may import application services whose Settings object validates
-        # the normal runtime configuration at import time. Supply synthetic
-        # values pointed only at this disposable database; never inherit an
-        # operator's app database or identity-provider credentials.
-        env.update({
+        # Give the Python test runner the database's private-network DNS name.
+        # The host-published port remains bound to loopback for diagnostics and
+        # the candidate app; tests themselves never depend on host Python packages.
+        env.pop('ARMORY_TEST_POSTGRES_URL', None)
+        test_url = f'postgresql+psycopg://release_test:{password}@{db_name}:5432/release_test'
+        test_values = {
+            'PYTHONDONTWRITEBYTECODE': '1',
+            'PYTHON': 'python',
+            'ARMORY_DISPOSABLE_POSTGRES': '1',
+            'ARMORY_TEST_POSTGRES_URL': test_url,
             'POSTGRES_DB': 'release_test',
             'POSTGRES_USER': 'release_test',
             'POSTGRES_PASSWORD': password,
+            'POSTGRES_HOST': db_name,
+            'POSTGRES_PORT': '5432',
+            'OIDC_CLIENT_ID': 'release-test',
+            'OIDC_CLIENT_SECRET': secrets.token_hex(24),
+            'OIDC_ISSUER': 'https://example.invalid',
+            'OIDC_REDIRECT_URI': 'https://example.invalid/auth/callback',
+            'SESSION_SECRET': secrets.token_hex(32),
+        }
+        python_env.write_text(''.join(f'{key}={value}\n' for key, value in test_values.items()))
+        python_env.chmod(0o600)
+        # JS template helpers need synthetic Settings values but do not get a
+        # PostgreSQL URL or credentials that point at the disposable database.
+        env.pop('ARMORY_DISPOSABLE_POSTGRES', None)
+        env.pop('ARMORY_TEST_POSTGRES_URL', None)
+        env.update({
+            'POSTGRES_DB': 'synthetic_test',
+            'POSTGRES_USER': 'synthetic_test',
+            'POSTGRES_PASSWORD': secrets.token_hex(24),
             'POSTGRES_HOST': '127.0.0.1',
-            'POSTGRES_PORT': db_port,
+            'POSTGRES_PORT': '5432',
             'OIDC_CLIENT_ID': 'release-test',
             'OIDC_CLIENT_SECRET': secrets.token_hex(24),
             'OIDC_ISSUER': 'https://example.invalid',
@@ -118,7 +161,25 @@ def validate(root, target, config, *, results=None):
         })
         results['postgresql'] = 'passed'
         stage('python')
-        run([python, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py', '-v'], cwd=root, env=env)
+        python_name = name + '-python'
+        source_stat = Path(root).stat()
+        run([*docker, 'create', '--name', python_name, '--network', name,
+             '--user', f'{source_stat.st_uid}:{source_stat.st_gid}', '--env', 'HOME=/tmp',
+             '--env-file', str(python_env), '--mount',
+             f'type=bind,src={root},dst=/candidate,readonly',
+             '--workdir', '/candidate', '--entrypoint', 'python', runner_image,
+             '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py', '-v'])
+        created.add(python_name)
+        run([*docker, 'start', python_name])
+        python_exit = run([*docker, 'wait', python_name])
+        if python_exit != '0':
+            try:
+                python_output = run([*docker, 'logs', python_name])
+            except (ReleaseError, OSError):
+                python_output = '(Python test output could not be retrieved)'
+            raise ReleaseError(
+                f'Python tests failed (exit {python_exit}):\n{python_output[-16000:]}'
+            )
         results['python'] = 'passed-with-disposable-postgres'
         stage('javascript')
         js_tests = sorted(str(p.relative_to(root)) for p in Path(root).glob('tests/*.test.cjs'))
@@ -135,7 +196,9 @@ def validate(root, target, config, *, results=None):
         run([*docker, 'run', '-d', '--name', app_name, '--network', name,
              '--env-file', str(app_env), '-p', '127.0.0.1::8000', image])
         created.add(app_name)
-        port = run([*docker, 'port', app_name, '8000/tcp']).rsplit(':', 1)[1]
+        app_binding = run([*docker, 'port', app_name, '8000/tcp'])
+        require(app_binding.startswith('127.0.0.1:'), 'Candidate application port is not bound to localhost')
+        port = app_binding.rsplit(':', 1)[1]
         for _ in range(90):
             try:
                 check_http(f'http://127.0.0.1:{port}', target); break
@@ -164,15 +227,16 @@ def validate(root, target, config, *, results=None):
         # Attempt every cleanup even when an earlier removal fails. Only our unique names.
         failures = []
         commands = [([*docker, 'rm', '-fv', resource], resource in created)
-                    for resource in (app_name, db_name)]
+                    for resource in (app_name, name + '-python', db_name)]
         if created_network:
             commands.append(([*docker, 'network', 'rm', name], True))
-        commands.append(([*docker, 'image', 'rm', image], image in created))
+        commands.extend(([*docker, 'image', 'rm', tag], tag in created)
+                         for tag in (runner_image, image))
         for command, required in commands:
             try: run(command)
             except (ReleaseError, OSError):
                 if required: failures.append(command[-1])
-        for path in (db_env, app_env):
+        for path in (db_env, python_env, app_env):
             try: path.unlink(missing_ok=True)
             except OSError: failures.append(path.name)
         results['cleanup'] = 'failed' if failures else 'passed'

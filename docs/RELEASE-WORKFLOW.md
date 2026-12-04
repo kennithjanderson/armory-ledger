@@ -30,8 +30,10 @@ state together with the Git repository. Do not hand-edit approved files.
 
 1. Use a persistent Python environment with Python 3.11+ including tar extraction
    filters, Git, Node 18+, gh, Docker with Buildx, and systemd user services. Install
-   system timezone data or Python `tzdata` for `zoneinfo`. Keep test dependencies in
-   a persistent location, not `/tmp`, for scheduled use. For example:
+   system timezone data or Python `tzdata` for `zoneinfo`. The application Python
+   suite runs inside the exact candidate image; the persistent host test environment
+   is used only by JavaScript tests that render Jinja forms. Keep these helper
+   dependencies in a persistent location, not `/tmp`, for scheduled use. For example:
 
    ```bash
    python3 -m venv "$HOME/.local/share/armory-release-tests"
@@ -40,9 +42,12 @@ state together with the Git repository. Do not hand-edit approved files.
    cp .release-config.example.json .release-config.json
    ```
 
-   Edit the JSON paths. The Python tests need the project's dependencies including
-   psycopg; JavaScript tests need jsdom through `node_path`. The runner itself uses
-   the standard library. No dependency installation occurs during publication.
+   Edit the JSON paths. `test_python` points to the host interpreter used by the
+   JavaScript template-render helpers; it is not used for the Python application
+   suite. The candidate image supplies the Python suite's dependencies, ensuring
+   they match the image under test. JavaScript tests need jsdom through `node_path`.
+   The runner itself uses the standard library. No dependency installation occurs
+   during publication.
 
 2. Authenticate GitHub and Git transport for the **same user** that will own timers.
    Verify repository contents-write/push and Actions-read access. If using a classic
@@ -140,8 +145,13 @@ Preparation and execution both validate the exact archived candidate. Validation
   Validation uses its own non-internal bridge network so Docker can publish dynamic
   ports bound only to 127.0.0.1 for PostgreSQL and the candidate application. It does
   not join existing application networks; the bridge permits outbound networking.
-- Runs all Python tests, including opt-in PostgreSQL concurrency tests against that
-  disposable database, and all Node tests using the configured test environment.
+- Runs all Python tests inside the candidate image, including opt-in PostgreSQL
+  concurrency tests against the disposable database through the dedicated Docker
+  network. A disposable test-runner layer inherits the candidate image's Python
+  dependencies and adds Git for tests that create temporary repositories. The
+  application image remains unchanged, the source tree is mounted read-only, and
+  both images are removed during cleanup. Node tests run on the host using the
+  configured Node, `node_path`, and `test_python` template-render helper.
 - Starts a unique candidate application using synthetic settings. Startup migrations
   run only against the disposable DB. Checks health/database/version, login, protected
   dashboard/admin redirects and public About/Changelog routes.
@@ -334,9 +344,10 @@ operator acceptance checks after explicit authorization, never automatic test st
 python3 tools/release/engine.py manual --repo "$PWD" --validate-only --version 0.1.3
 ```
 
-Use the persistent test Python/Node and Docker settings described above. This mode
-needs Docker access and test dependencies, but no GitHub authentication, timer setup
-or lingering. It may download build dependencies/container images; it never pushes.
+Use the configured Node/template-helper Python and Docker settings described above.
+This mode needs Docker access and Node test dependencies, but no GitHub
+authentication, timer setup or lingering. It may download build dependencies and
+container images; it never pushes.
 It cannot be combined with `--dry-run` or a scheduling/recovery command.
 
 Enter exact repository-relative **file** paths, one per prompt, including any
@@ -348,9 +359,10 @@ The Git tree hash identifies the frozen source; subsequent edits are not include
 Archive attributes that omit or substitute content cause validation to stop.
 
 This reuses release candidate validation: static/version/secret checks, a clean
-Docker build, unique disposable PostgreSQL, Python tests with PostgreSQL enabled,
-JavaScript tests, startup migrations, a check that the disposable database is at
-all migration heads, and application health/version/HTTP authorization checks.
+Docker build, unique disposable PostgreSQL, Python tests in the candidate image
+with PostgreSQL enabled, JavaScript tests, startup migrations, a check that the
+disposable database is at all migration heads, and application health/version/HTTP
+authorization checks.
 The summary lists individual check outcomes and cleanup, including on failure;
 failed validation exits nonzero. A failed early check leaves later checks unrun.
 

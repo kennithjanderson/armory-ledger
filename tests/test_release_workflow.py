@@ -572,36 +572,70 @@ class ValidationIsolationTests(unittest.TestCase):
     def test_disposable_validation_builds_before_env_files_and_cleans_up(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);(root/'tests').mkdir();(root/'tests/example.test.cjs').write_text('')
-            commands=[]
+            commands=[]; call_envs=[]; built_images=[]
             def command(args,**kwargs):
                 commands.append(args)
+                call_envs.append(kwargs.get('env'))
                 if args[1]=='build':
+                    image=args[args.index('-t')+1]
+                    built_images.append(image)
+                    if len(built_images)==2:
+                        dockerfile=Path(args[args.index('-f')+1])
+                        self.assertEqual(dockerfile.read_text(),
+                                         f'FROM {built_images[0]}\nUSER root\n'
+                                         'RUN apt-get update && apt-get install -y --no-install-recommends git '
+                                         '&& rm -rf /var/lib/apt/lists/*\n')
                     self.assertFalse((root/'.release-app.env').exists())
                     self.assertFalse((root/'.release-db.env').exists())
-                if args[0]=='python-test':
-                    self.assertEqual(kwargs['env']['ARMORY_DISPOSABLE_POSTGRES'],'1')
-                    self.assertIn('127.0.0.1:54321/release_test',kwargs['env']['ARMORY_TEST_POSTGRES_URL'])
-                    self.assertEqual(kwargs['env']['POSTGRES_HOST'], '127.0.0.1')
-                    self.assertEqual(kwargs['env']['POSTGRES_PORT'], '54321')
-                    self.assertEqual(kwargs['env']['POSTGRES_DB'], 'release_test')
-                    self.assertEqual(kwargs['env']['POSTGRES_USER'], 'release_test')
-                    self.assertTrue(kwargs['env']['POSTGRES_PASSWORD'])
-                    self.assertEqual(kwargs['env']['OIDC_ISSUER'], 'https://example.invalid')
-                    self.assertEqual(kwargs['env']['OIDC_CLIENT_ID'], 'release-test')
-                    self.assertTrue(kwargs['env']['OIDC_CLIENT_SECRET'])
-                    self.assertTrue(kwargs['env']['OIDC_REDIRECT_URI'])
-                    self.assertTrue(kwargs['env']['SESSION_SECRET'])
+                if args[1]=='create':
+                    env_path=Path(args[args.index('--env-file')+1])
+                    values=dict(line.split('=',1) for line in env_path.read_text().splitlines())
+                    network=args[args.index('--network')+1]
+                    self.assertEqual(env_path.name,'.release-python.env')
+                    self.assertEqual(env_path.stat().st_mode & 0o777,0o600)
+                    self.assertEqual(values['ARMORY_DISPOSABLE_POSTGRES'],'1')
+                    self.assertEqual(values['ARMORY_TEST_POSTGRES_URL'],
+                                     f'postgresql+psycopg://release_test:{values["POSTGRES_PASSWORD"]}@{network}-db:5432/release_test')
+                    self.assertEqual(values['POSTGRES_HOST'],network+'-db')
+                    self.assertEqual(values['POSTGRES_PORT'],'5432')
+                    self.assertEqual(values['POSTGRES_DB'],'release_test')
+                    self.assertEqual(values['POSTGRES_USER'],'release_test')
+                    self.assertTrue(values['POSTGRES_PASSWORD'])
+                    self.assertEqual(values['OIDC_ISSUER'],'https://example.invalid')
+                    self.assertEqual(values['OIDC_CLIENT_ID'],'release-test')
+                    self.assertTrue(values['OIDC_CLIENT_SECRET'])
+                    self.assertTrue(values['OIDC_REDIRECT_URI'])
+                    self.assertTrue(values['SESSION_SECRET'])
+                    self.assertEqual(args[args.index('--workdir')+1],'/candidate')
+                    self.assertEqual(args[args.index('--user')+1],
+                                     f'{root.stat().st_uid}:{root.stat().st_gid}')
+                    self.assertEqual(args[args.index('--env')+1],'HOME=/tmp')
+                    self.assertEqual(args[args.index('--entrypoint')+1],'python')
+                    self.assertEqual(args[args.index('--entrypoint')+2],network+':test-runner')
+                    self.assertEqual(args[args.index('--mount')+1],
+                                     f'type=bind,src={root},dst=/candidate,readonly')
+                    self.assertEqual(args[-8:],['-m','unittest','discover','-s','tests','-p','test_*.py','-v'])
                 if args[1]=='port':return '127.0.0.1:54321'
+                if args[1]=='wait':return '0'
                 return ''
             with patch.object(validation,'static_validate'),patch.object(validation,'run',side_effect=command),patch.object(validation,'check_http'):
                 result=validation.validate(root,'0.1.3',{'test_python':'python-test'})
             self.assertEqual(result['build'],'passed')
+            self.assertEqual(len(built_images),2)
+            self.assertTrue(built_images[0].endswith(':candidate'))
+            self.assertTrue(built_images[1].endswith(':test-runner'))
             self.assertEqual(result['migrations'],'passed')
             self.assertEqual(result['cleanup'],'passed')
             self.assertFalse(any('compose' in args for args in commands))
-            self.assertEqual(len([args for args in commands if args[1:3]==['rm','-fv']]),2)
+            self.assertEqual(len([args for args in commands if args[1:3]==['rm','-fv']]),3)
             self.assertFalse((root/'.release-app.env').exists())
             self.assertFalse((root/'.release-db.env').exists())
+            self.assertFalse((root/'.release-python.env').exists())
+            self.assertFalse(any(args[0]=='python-test' for args in commands))
+            node_index=next(i for i,args in enumerate(commands) if args[0]=='node')
+            self.assertEqual(call_envs[node_index]['PYTHON'],'python-test')
+            self.assertNotIn('ARMORY_TEST_POSTGRES_URL',call_envs[node_index])
+            self.assertNotIn('ARMORY_DISPOSABLE_POSTGRES',call_envs[node_index])
             networks = [cmd for cmd in commands if cmd[1:3] == ['network', 'create']]
             self.assertEqual(len(networks), 1)
             network = networks[0][-1]
@@ -614,26 +648,35 @@ class ValidationIsolationTests(unittest.TestCase):
             for cmd in containers:
                 self.assertEqual(cmd[cmd.index('--network')+1], network)
                 self.assertIn(['docker', 'rm', '-fv', cmd[cmd.index('--name')+1]], commands)
+            python_container=next(cmd for cmd in commands if cmd[1]=='create')
+            self.assertEqual(python_container[python_container.index('--network')+1],network)
+            self.assertIn(['docker','rm','-fv',python_container[python_container.index('--name')+1]],commands)
             self.assertIn(['docker', 'network', 'rm', network], commands)
             self.assertIn(['docker', 'image', 'rm', network+':candidate'], commands)
+            self.assertIn(['docker', 'image', 'rm', network+':test-runner'], commands)
 
     def test_failed_test_stops_before_app_start_and_cleans_disposable_resources(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);commands=[]
             def command(args,**kwargs):
                 commands.append(args)
-                if args[0]=='python-test':raise common.ReleaseError('tests failed')
+                if args[1]=='wait':return '1'
                 if args[1]=='port':return '127.0.0.1:54321'
                 return ''
             with patch.object(validation,'static_validate'),patch.object(validation,'run',side_effect=command):
                 with self.assertRaises(common.ReleaseError):validation.validate(root,'0.1.3',{'test_python':'python-test'})
             self.assertEqual(len([args for args in commands if args[1]=='run']),1)
             self.assertFalse((root/'.release-db.env').exists())
+            self.assertFalse((root/'.release-python.env').exists())
             self.assertFalse((root/'.release-app.env').exists())
             network = next(cmd[-1] for cmd in commands if cmd[1:3] == ['network', 'create'])
+            self.assertIn(['docker', 'logs', network+'-python'], commands)
+            self.assertEqual(len([args for args in commands if args[1:3]==['rm','-fv']]),3)
+            self.assertTrue(any(args[1:3]==['rm','-fv'] and args[-1]==network+'-python' for args in commands))
             self.assertIn(['docker', 'rm', '-fv', network+'-db'], commands)
             self.assertIn(['docker', 'network', 'rm', network], commands)
             self.assertIn(['docker', 'image', 'rm', network+':candidate'], commands)
+            self.assertIn(['docker', 'image', 'rm', network+':test-runner'], commands)
 
     def test_migration_failure_and_interruption_both_clean_up(self):
         for interrupt in (False, True):
@@ -644,6 +687,7 @@ class ValidationIsolationTests(unittest.TestCase):
                 def command(args, **kwargs):
                     commands.append(args)
                     if args[1] == 'port': return '127.0.0.1:54321'
+                    if args[1] == 'wait': return '0'
                     if args[1] == 'exec' and 'python' in args:
                         if interrupt: raise KeyboardInterrupt()
                         raise common.ReleaseError('Migration heads differ')
@@ -655,15 +699,16 @@ class ValidationIsolationTests(unittest.TestCase):
                         validation.validate(root, '0.1.3', {}, results=results)
                 self.assertEqual(results['migrations'], 'failed')
                 self.assertEqual(results['cleanup'], 'passed')
-                self.assertEqual(len([cmd for cmd in commands if cmd[1:3] == ['rm','-fv']]), 2)
+                self.assertEqual(len([cmd for cmd in commands if cmd[1:3] == ['rm','-fv']]), 3)
                 self.assertFalse((root/'.release-app.env').exists())
+                self.assertFalse((root/'.release-python.env').exists())
 
     def test_cleanup_failure_is_reported_and_remaining_cleanup_attempted(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder); commands = []; results = {}
             def command(args, **kwargs):
                 commands.append(args)
-                if args[0] == 'python-test': raise common.ReleaseError('tests failed')
+                if args[1] == 'wait': return '1'
                 if args[1] == 'port': return '127.0.0.1:54321'
                 if args[1:3] == ['rm', '-fv'] and args[-1].endswith('-db'):
                     raise common.ReleaseError('cleanup unavailable')
@@ -674,6 +719,7 @@ class ValidationIsolationTests(unittest.TestCase):
             self.assertEqual(results['python'], 'failed')
             self.assertEqual(results['javascript'], 'not run')
             self.assertEqual(results['cleanup'], 'failed')
+            self.assertFalse((root/'.release-python.env').exists())
             self.assertTrue(any(cmd[1:3] == ['network', 'rm'] for cmd in commands))
             self.assertTrue(any(cmd[1:3] == ['image', 'rm'] for cmd in commands))
             self.assertFalse((root/'.release-db.env').exists())

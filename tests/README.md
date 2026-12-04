@@ -26,6 +26,14 @@ Git must be installed for release-workflow tests and the installer test that
 checks `.env` ignore rules. PostgreSQL concurrency tests are opt-in and require
 the separate disposable-database authorization described below.
 
+Release validation runs the complete Python suite in a disposable test-runner
+image derived from the candidate image. It keeps the exact installed application
+dependencies and adds Git for tests that create temporary repositories. The suite
+container joins only the validator's unique disposable PostgreSQL network and
+mounts candidate source read-only. Host `test_python` is used only by Node tests
+that invoke Python template-render helpers, so host dependency drift cannot change
+the Python-suite result. The candidate application image is not modified.
+
 `test_range_service.py` calls the actual create/update and inventory services
 using SQLite in memory with foreign keys enabled. A copied test schema uses JSON
 instead of JSONB, SQLite REGEXP instead of PostgreSQL's regex operator, and omits

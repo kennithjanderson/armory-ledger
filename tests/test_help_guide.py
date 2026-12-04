@@ -19,6 +19,9 @@ class HelpGuideTests(unittest.TestCase):
             ]),
             autoescape=True,
         )
+        self.env.globals["url_for"] = (
+            lambda endpoint, **values: "/static/" + values["path"].lstrip("/")
+        )
         self.context = {
             "app_name": "Armory Ledger",
             "app_version": "0.1.7",

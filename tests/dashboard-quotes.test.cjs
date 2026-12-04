@@ -10,15 +10,21 @@ const preferenceScript = fs.readFileSync(path.join(ROOT, 'app/static/js/dashboar
 const adminScript = fs.readFileSync(path.join(ROOT, 'app/static/js/admin-dashboard-quotes.js'), 'utf8');
 
 function dashboardDom({fetchImpl, initial = [], selected = 'one', reducedMotion = false} = {}) {
+  const renderedQuote = initial.find(quote => quote.id === selected);
+  const renderedText = renderedQuote?.quote || 'Initial quote';
+  const renderedAttribution = renderedQuote
+    ? `— ${renderedQuote.author || 'Unknown'}, ${renderedQuote.date || 'Unknown'}`
+    : '— Initial author, 2026';
   const dom = new JSDOM(`<!doctype html><html><body>
     <aside id="dashboard-quote" data-preference="automatic" data-current-quote="${selected}">
-      <h2>Liberty &amp; Legacy</h2><blockquote id="dashboard-quote-copy">Initial quote</blockquote>
-      <p id="dashboard-quote-attribution">— Initial author, 2026</p>
+      <h2>Liberty &amp; Legacy</h2><blockquote id="dashboard-quote-copy">${renderedText}</blockquote>
+      <p id="dashboard-quote-attribution">${renderedAttribution}</p>
     </aside>
     <script id="dashboard-quotes-data" type="application/json">${JSON.stringify(initial)}</script>
     <section id="dashboard-summary">Inventory</section>
   </body></html>`, {url: 'https://armory.test/dashboard', runScripts: 'outside-only'});
   const {window} = dom;
+  Object.defineProperty(window.document, 'hidden', {value: false, configurable: true});
   window.matchMedia = () => ({matches: reducedMotion});
   const intervals = [];
   const timeouts = [];
@@ -75,7 +81,7 @@ test('rotates every 60 seconds without immediate repetition and pauses while hid
 });
 
 test('one quote does not create a timer; empty feed hides quote, not dashboard', async () => {
-  const single = dashboardDom({initial: [{id: 'only', quote: 'Only', author: null, date: null}]});
+  const single = dashboardDom({initial: [{id: 'only', quote: 'Only', author: null, date: null}], selected: 'only'});
   await settle();
   assert.equal(single.intervals.length, 0);
   assert.equal(single.window.document.getElementById('dashboard-quote-copy').textContent, 'Only');
@@ -92,14 +98,14 @@ test('failed feed preserves initial server-rendered quote and reduced motion ski
   const quotes = [{id: 'one', quote: 'Initial', author: null, date: null}, {id: 'two', quote: 'Next', author: null, date: null}];
   const failed = dashboardDom({initial: quotes, fetchImpl: async () => { throw new Error('offline'); }});
   await settle();
-  assert.equal(failed.window.document.getElementById('dashboard-quote-copy').textContent, 'Initial quote');
+  assert.equal(failed.window.document.getElementById('dashboard-quote-copy').textContent, 'Initial');
   failed.dom.window.close();
 
   const reduced = dashboardDom({initial: quotes, reducedMotion: true});
   await settle();
   reduced.window.Math.random = () => 0;
   reduced.intervals[0].callback();
-  assert.equal(reduced.window.document.getElementById('dashboard-quote-copy').textContent, 'Two');
+  assert.equal(reduced.window.document.getElementById('dashboard-quote-copy').textContent, 'Next');
   assert.equal(reduced.window.document.getElementById('dashboard-quote').classList.contains('is-fading'), false);
   reduced.dom.window.close();
 });

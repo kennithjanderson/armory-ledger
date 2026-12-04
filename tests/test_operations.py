@@ -15,6 +15,7 @@ from unittest.mock import patch, MagicMock
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from cryptography.fernet import Fernet
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from app.models.user import User
 from app.models.notification import SystemSetting, NotificationEvent, NotificationRecipient
 
@@ -30,6 +31,11 @@ class OperationsTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
         self.test_key=base64.urlsafe_b64encode(bytes(range(32))).decode('ascii')
+        # Each test gets a fresh successful operation before it exercises backup
+        # failures. OpenSSL's per-thread error queue can otherwise make the next
+        # dynamically loaded service test report a stale unsupported-cipher error.
+        probe=Cipher(algorithms.AES(bytes(range(32))),modes.GCM(bytes(12))).encryptor()
+        probe.update(b'fixture initialization'); probe.finalize()
         self.config=SimpleNamespace(armory_backup_dir=self.temp.name,armory_backup_max_bytes=1024*1024,
             armory_timezone='UTC',app_name='Armory Ledger',app_version='0.1.4',armory_secret_key=Fernet.generate_key().decode(),
             armory_backup_encryption_key=self.test_key)

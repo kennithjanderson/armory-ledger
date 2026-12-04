@@ -622,6 +622,12 @@ implemented.
 
 ### v0.1.8 development sequence
 
+The owner confirmed that all planned v0.1.8 development work is complete:
+Dev.1 Admin mobile layout, Dev.2 accessory compatibility, Dev.3 Dashboard
+quotations, and Dev.4 the Authentik invitation plugin. The accepted source is
+committed on `develop/v0.1.8`; this closes development scope and does not claim
+that v0.1.8 has been published.
+
 On 2026-11-30, the owner selected responsive mobile layouts for Admin pages
 containing tables, accessory compatibility, and a reusable Admin Plugins area
 with an optional Authentik Invitation integration as candidate areas for v0.1.8.
@@ -700,9 +706,36 @@ authored but were not run because `jsdom` is unavailable on the host. Migration
 healthy. The owner accepted browser behavior and the follow-up Quotes admin
 layout on 2026-12-03.
 
-### v0.1.9 candidate — User account deletion and data purge
+### v0.1.9 preplan — User account deletion and delegated platform invitations
 
-The owner moved the previously discussed user-deletion work to v0.1.9. It is
-not part of v0.1.8 and is not implemented. Before work starts, document exact
-deletion scope, pre-delete backup and failure handling, sharing cleanup,
-transfer-history retention, audit privacy, and safeguards against self-deletion.
+The owner selected local account deletion/private-data purge and delegated
+platform invitations for v0.1.9 planning. Neither feature is implemented.
+
+For account deletion, OIDC access remains a manual operation in the configured
+identity provider. Armory Ledger deletion must require a successful
+whole-instance backup first and cancel if backup creation fails. The operation
+will remove the local account, its private inventory and private inventory audit
+history, and sharing links to/from that account while preserving shares between
+other users. A retained transfer history shown to another account must display
+a source-name snapshot rather than depend on the deleted user's live account
+record. Self-purge is excluded. Before implementation, review foreign-key and
+cascade behavior, transaction boundaries, backup recovery, transfer lineage,
+administrative audit privacy, and the confirmation flow.
+
+Platform invitations are distinct from inventory-sharing invitations. Admins
+will control which users may earn credits and invite, set a per-user maximum
+credit balance, grant a one-time credit, and clear available credits. The plan
+is one monthly credit up to that user's maximum, with unused balance carried
+only within the cap. Admins may invite without credits. The Users detail view
+will show an invitation count attributed to each sender; count only requests
+Authentik accepted for email sending, not actual delivery or completed
+enrollment. User credits are reserved safely around Authentik API calls so
+uncertain outcomes cannot produce duplicate invitations or free retries.
+Delegated invitations require the optional Authentik plugin; they do not manage
+OIDC accounts, groups, roles, or permissions. Sharing invitations do not consume
+platform invite credits.
+
+Exporting a user's own data as a ZIP of CSV files was discussed separately but
+is not assigned to this v0.1.9 preplan. Schema changes, invitation-history
+retention, API timeout/idempotency handling, and the exact admin audit fields
+remain to be reviewed before implementation.

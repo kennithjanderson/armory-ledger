@@ -26,21 +26,44 @@ transcriptions: [Declaration of Independence](https://www.archives.gov/founding-
 and [U.S. Constitution](https://www.archives.gov/founding-docs/constitution-transcript).
 The other six quotations are original Armory Ledger copy.
 
-The optional Plugins / Authentik Invitation integration remains planned for a
-later v0.1.8 checkpoint; its credential storage and least-privilege API scope
-are unresolved.
+The Admin Plugins area and Authentik Invitation integration are complete as
+v0.1.8-dev.4. The Authentik API token is encrypted in the existing system
+settings store and the owner confirmed invitation email delivery.
 
 ## v0.1.8 / v0.1.9 checkpoint update — confirmed 2026-12-03
 
-The owner accepted and completed v0.1.8-dev.3, Liberty & Legacy Dashboard
-quotations. The Admin Plugins area and optional Authentik Invitation integration
-are next as v0.1.8-dev.4. OIDC sign-in remains deployment-configured and the
-plugin is invitation-only; it must not become identity, group, role, or
-permission management.
+The owner accepted and completed all v0.1.8 development checkpoints: Admin
+mobile layout, accessory compatibility, Liberty & Legacy Dashboard quotations,
+and the optional Authentik invitation plugin. This closes the planned v0.1.8
+development scope; it does not by itself state that a release was published.
 
-User account deletion and private-data purge are deferred to v0.1.9. This is a
-roadmap assignment only; implementation scope and safeguards must be reviewed
-before work begins.
+The v0.1.9 preplan includes admin-controlled local account deletion/private-data
+purge and delegated Authentik platform invitations. Platform invitations are
+separate from inventory-sharing invitations. Administrators will choose which
+users may invite, set each eligible user's maximum credit balance, grant a
+one-time credit, or clear that user's available credits. The plan is one earned
+credit per month up to the per-user maximum; unused credits may carry forward
+only within that cap. A per-user sent-invitation count will measure requests
+accepted by Authentik to send email, not confirmed delivery or enrollment.
+Administrators retain the ability to invite without user credits. Delegated
+invites remain an optional Authentik-plugin capability and do not manage OIDC
+identities, groups, roles, or permissions. Inventory-sharing invitations do not
+use these credits.
+
+Account deletion must remain an explicit local Armory Ledger operation: OIDC
+access is disabled manually in the configured identity provider. Require a
+successful whole-instance backup before deletion and cancel deletion if backup
+creation fails. Remove the deleted user's account-owned inventory and private
+inventory audit history, and remove only sharing relationships involving that
+user. Preserve unrelated sharing relationships. Transfer history retained by
+another account must use a display-name snapshot rather than a live reference to
+the deleted account. Self-purge is excluded. User data export was discussed
+separately and is not assigned to v0.1.9 in this preplan.
+
+These are planning decisions, not implementation approval. Before development,
+review exact deletion dependencies, transaction/backup recovery behavior,
+transfer-history schema, credit reservation/idempotency for Authentik API
+timeouts, retention of invite email data, and administrative audit contents.
 
 ## Help guide and optional tour — confirmed 2026-11-29
 

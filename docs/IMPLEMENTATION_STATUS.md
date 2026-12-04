@@ -1,5 +1,24 @@
 # Armory Ledger Implementation Status
 
+## v0.1.8 release preparation — source updated 2026-12-03
+
+The application version is set to 0.1.8 and the public changelog now includes
+the completed v0.1.8 features, dated 2026-12-03 as requested. The v0.1.7
+changelog date is corrected to 2026-11-30, matching its completed release
+schedule. Neither entry is labeled as scheduled or unreleased. These changelog
+dates do not themselves prove publication. The focused changelog test was
+passed (2 tests) in a disposable network-isolated container with this checkout
+mounted read-only; the host Python lacks application test dependencies. JSON
+parsing, changelog service assertions, Python AST parsing, and `git diff --check`
+also pass. Full release validation remains necessary before candidate creation.
+
+All four planned v0.1.8 checkpoints are accepted and committed on
+`develop/v0.1.8`: Admin mobile layout (Dev.1), accessory compatibility (Dev.2),
+Dashboard quotations (Dev.3), and the Admin Plugins/Authentik invitation
+integration (Dev.4). The latest feature checkpoint is
+`9bc9cc3c5e3eba6ef4d05fd085c80fe7328c5605`. Release-metadata changes are being
+reviewed separately and do not claim that v0.1.8 has been published.
+
 ## v0.1.8 development scope complete — owner accepted 2026-12-03
 
 All four planned v0.1.8 checkpoints are accepted and committed on
@@ -7,8 +26,7 @@ All four planned v0.1.8 checkpoints are accepted and committed on
 Dashboard quotations (Dev.3), and the Admin Plugins/Authentik invitation
 integration (Dev.4). The latest checkpoint is
 `9bc9cc3c5e3eba6ef4d05fd085c80fe7328c5605`. This records completion of
-development scope; it does not claim a v0.1.8 release or publication. The app
-version remains 0.1.7 pending separate release preparation.
+development scope; it does not by itself claim a v0.1.8 release or publication.
 
 The owner began preplanning v0.1.9 for account deletion/private-data purge and
 delegated platform invitations with per-user monthly credits, admin-managed

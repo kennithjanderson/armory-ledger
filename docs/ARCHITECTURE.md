@@ -1,11 +1,12 @@
 # Armory Ledger Architecture
 
-Baseline reviewed: 2026-11-29 against the v0.1.7 development working tree on
-`develop/v0.1.7`, based on `ff684e1cb83b38eff5e474c8725aa4caf7711888` plus
-owner-accepted Dev.4 working-tree changes. The development database was verified
-at Alembic head `f62a19d30c84` after the owner-authorized 2026-11-29 rebuild.
-This describes development source and
-verified database state, not any production deployment. See
+Baseline reviewed: 2026-12-03 against committed v0.1.8 development source on
+`develop/v0.1.8`, through `a3465cdfe5c5f8dff9ecab9fbd2de57cecb4f4cb`. Release
+metadata updates the application version and changelog separately. The
+development database was last reported at Alembic head `c3d91a6f2e40` after the
+2026-12-03 rebuild; that database state was not rechecked during this review.
+This describes development source and previously verified development database
+state, not any production deployment. See
 [implementation status](IMPLEMENTATION_STATUS.md),
 [decisions](DECISIONS.md), and [roadmap](ROADMAP.md) for limitations and plans.
 

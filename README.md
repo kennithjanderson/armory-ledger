@@ -14,6 +14,8 @@ Armory Ledger includes:
 
 - Firearm, ammunition, accessory, and range-session records, isolated by owner.
   Firearms support optional serial numbers and USD purchase prices.
+- Accessories can be linked to compatible firearms independently of where they
+  are stored, installed, or were originally included.
 - Rifle/pistol and shotgun ammunition records, ammunition activity history,
   caliber-filtered range entries, and Shooting Log activity types.
 - Duplicate ammunition suggestions and lot merging that preserves transaction
@@ -29,6 +31,8 @@ Armory Ledger includes:
   scheduling, automatic-backup retention, and persistent local backup storage.
 - An in-app notification center and optional email notifications, including
   per-lot ammunition thresholds and administrator-only system notices.
+- Dashboard quotations with administrator-managed content and per-user display
+  preferences.
 - An optional Armory Admin Authentik invitation plugin; OIDC sign-in and user
   permissions remain configured separately.
 

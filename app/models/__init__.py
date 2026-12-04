@@ -81,6 +81,8 @@ __all__ = [
     "RangeSessionFirearm",
     "RangeSessionAmmoUsage",
     "RangeAmmoSourceType",
+    "DashboardQuote",
 ]
 
 from app.models.notification import SystemSetting, NotificationEvent, NotificationRecipient
+from app.models.dashboard_quote import DashboardQuote

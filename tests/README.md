@@ -108,6 +108,19 @@ browser verification. Compatibility links stay with the source owner's records
 when inventory is transferred; the recipient can create links to their own
 firearm records.
 
+## Liberty & Legacy dashboard quotations
+
+`test_dashboard_quotes.py` uses the shared synthetic SQLite fixture for input
+validation, CRUD, inactive-quote filtering, actor attribution, preference
+isolation, administrator authorization, CSRF, safe text rendering, and
+migration seed/downgrade safeguards. Its migration test creates a temporary
+SQLite schema and never reads application database configuration.
+`dashboard-quotes.test.cjs` uses jsdom for 60-second rotation, immediate-repeat
+avoidance, tab visibility pause/resume, empty and single-quote cases,
+reduced-motion behavior, API-failure fallback, preference saving, and safe text
+preview. These tests do not apply the migration to PostgreSQL or replace desktop
+and mobile browser acceptance.
+
 ## Inventory transfers and item purchase costs
 
 `test_inventory_transfers.py` uses the synthetic SQLite fixture to exercise

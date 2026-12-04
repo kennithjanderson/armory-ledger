@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if quote else 'Add' }} Quote | {{ app_name }}{% endblock %}
+{% block content %}
+<a href="/admin/quotes" class="record-back">← Dashboard Quotes</a>
+<section class="page-heading"><h1>{{ 'Edit' if quote else 'Add' }} Quote</h1></section>
+<div class="heritage-rule" aria-hidden="true"><span class="rule-blue"></span><span class="rule-ivory"></span><span class="rule-red"></span></div>
+{% include "partials/admin_navigation.html" %}
+
+<form id="dashboard-quote-form" class="record-form" data-id="{{ quote.id if quote else '' }}" data-csrf-token="{{ csrf_token }}">
+    <div class="form-grid">
+        <div class="form-field form-field-wide"><label for="quote-text">Quotation</label><textarea id="quote-text" maxlength="2000" rows="5" required>{{ quote.quote if quote else '' }}</textarea></div>
+        <div class="form-field"><label for="quote-author">Author (optional)</label><input id="quote-author" maxlength="255" value="{{ quote.author if quote and quote.author else '' }}"></div>
+        <div class="form-field"><label for="quote-date">Date (optional)</label><input id="quote-date" maxlength="100" placeholder="1776, July 4, 1776, Circa 1609" value="{{ quote.quote_date if quote and quote.quote_date else '' }}"></div>
+        <div class="form-field"><label for="quote-active"><input type="checkbox" id="quote-active" {% if not quote or quote.is_active %}checked{% endif %}> Active in dashboard rotation</label></div>
+    </div>
+    <section class="dashboard-quote-editor-preview" aria-labelledby="quote-preview-heading">
+        <h2 id="quote-preview-heading">Preview</h2>
+        <blockquote id="quote-preview-text">{{ quote.quote if quote else 'Your quotation preview will appear here.' }}</blockquote>
+        <p id="quote-preview-attribution">— {{ quote.author if quote and quote.author else 'Unknown' }}, {{ quote.quote_date if quote and quote.quote_date else 'Unknown' }}</p>
+    </section>
+    <p id="dashboard-quote-form-error" class="modal-error" role="alert"></p>
+    <div class="form-actions"><a href="/admin/quotes" class="button-secondary button-link">Cancel</a><button type="submit" class="button-primary">Save Quote</button></div>
+</form>
+<script src="{{ url_for('static', path='/js/admin-dashboard-quotes.js') }}?v={{ app_version }}" defer></script>
+{% endblock %}

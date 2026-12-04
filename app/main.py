@@ -1,4 +1,5 @@
 from uuid import UUID
+import random
 
 from fastapi import Depends, FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse
@@ -21,6 +22,7 @@ from app.api.changelog import router as changelog_router
 from app.api.sharing import router as sharing_router
 from app.api.transfers import router as transfers_router
 from app.api.help import router as help_router
+from app.api.dashboard_quotes import router as dashboard_quotes_router
 
 from app.core.admin_access import AdminAccessMiddleware
 from app.core.maintenance import MaintenanceMiddleware
@@ -37,6 +39,7 @@ from app.models.ammo_lot import AmmoLot
 from app.models.firearm import Firearm, FirearmStatus
 from app.models.range_session import RangeSession
 from app.models.user import User
+from app.services.dashboard_quote_service import active_dashboard_quotes, quote_projection
 
 from app.services.ammo_inventory_service import get_physical_inventory
 
@@ -107,6 +110,7 @@ app.include_router(changelog_router)
 app.include_router(sharing_router)
 app.include_router(transfers_router)
 app.include_router(help_router)
+app.include_router(dashboard_quotes_router)
 app.include_router(operations_router)
 app.include_router(notifications_router)
 
@@ -135,6 +139,14 @@ async def dashboard(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    quote_rows = []
+    selected_quote = None
+    preference = current_user.dashboard_quote_preference
+    if preference != "disabled":
+        quote_rows = [quote_projection(item) for item in active_dashboard_quotes(db)]
+        if quote_rows:
+            selected_quote = random.choice(quote_rows)
+
     firearm_count = db.scalar(
         select(func.count())
         .select_from(Firearm)
@@ -184,6 +196,9 @@ async def dashboard(
             "accessory_count": accessory_count,
             "range_session_count": range_session_count,
             "show_background_prompt": not current_user.background_theme_selected,
+            "dashboard_quote_preference": preference,
+            "dashboard_quotes": quote_rows,
+            "dashboard_quote": selected_quote,
             "csrf_token": csrf_token(request),
         },
     )

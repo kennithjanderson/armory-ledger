@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Quotes | {{ app_name }}{% endblock %}
+{% block content %}
+<a href="/admin" class="record-back">← Administration</a>
+<section class="page-heading"><h1>Dashboard Quotes</h1><p>Manage the shared Liberty &amp; Legacy quotations shown on user dashboards.</p></section>
+<div class="heritage-rule" aria-hidden="true"><span class="rule-blue"></span><span class="rule-ivory"></span><span class="rule-red"></span></div>
+{% include "partials/admin_navigation.html" %}
+
+<p><a href="/admin/quotes/new" class="button-primary button-link announcement-list-create">Add Quote</a></p>
+<div class="quote-sort-controls">
+    <label for="dashboard-quotes-sort">Sort quotes by</label>
+    <select id="dashboard-quotes-sort">
+        <option value="recent">Recently added</option>
+        <option value="author-asc">Author (A–Z)</option>
+        <option value="author-desc">Author (Z–A)</option>
+        <option value="date-asc">Date (A–Z)</option>
+        <option value="date-desc">Date (Z–A)</option>
+    </select>
+    <span class="quote-sort-note">Dates are sorted as entered.</span>
+</div>
+<div id="dashboard-quotes-list" data-csrf-token="{{ csrf_token }}" class="admin-table-scroll admin-table-scroll--wide admin-table-scroll--card-list" role="region" aria-label="Dashboard quotes">
+    <table class="admin-table admin-table--mobile-cards admin-table--quotes">
+        <thead><tr><th>Quotation</th><th>Author</th><th>Date</th><th class="quote-active-column">Active</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for quote in quotes %}
+            <tr data-sort-author="{{ quote.author or '' }}" data-sort-date="{{ quote.quote_date or '' }}">
+                <td data-label="Quotation"><blockquote class="admin-quote-preview">{{ quote.quote }}</blockquote></td>
+                <td data-label="Author">{{ quote.author or 'Unknown' }}</td>
+                <td data-label="Date">{{ quote.quote_date or 'Unknown' }}</td>
+                <td data-label="Active" class="quote-active-column"><span class="quote-active-status">{{ 'Active' if quote.is_active else 'Inactive' }}</span></td>
+                <td data-label="Actions" class="admin-table-actions"><div class="admin-quote-actions"><a class="button-secondary button-link" href="/admin/quotes/{{ quote.id }}/edit">Edit</a><button class="button-secondary" type="button" data-delete-quote="{{ quote.id }}">Delete</button></div></td>
+            </tr>
+        {% else %}
+            <tr class="admin-table-empty"><td colspan="5">No quotes have been added.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p id="dashboard-quotes-result" class="operation-message" role="status" aria-live="polite"></p>
+<script src="{{ url_for('static', path='/js/admin-dashboard-quotes.js') }}?v={{ app_version }}" defer></script>
+{% endblock %}

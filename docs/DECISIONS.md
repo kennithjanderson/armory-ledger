@@ -1,5 +1,47 @@
 # Armory Ledger Decisions
 
+## Liberty & Legacy dashboard quotations — confirmed 2026-12-03
+
+The next v0.1.8 checkpoint after completed Dev.1 Admin mobile layout and Dev.2
+accessory compatibility is Dev.3: a global, Armory Admin-managed quotation
+collection displayed on each user's Dashboard according to that user's own
+preference. Preferences are `automatic` (choose on load and rotate every 60
+seconds), `page_load` (choose on each Dashboard request), or `disabled`; new and
+existing accounts default to automatic. This preference lives on the local
+`User` row and is not readable or changeable by other users. Administrators
+manage global text content only; this adds no access to private inventory or
+other users' preferences.
+
+The Dashboard renders an initial quote server-side, then uses the authenticated
+active-quote endpoint for rotation. Quote, author, and free-form date are plain
+text; blank author/date values independently display as Unknown. Inactive
+quotations remain stored but are omitted from the feed. Seed data is inserted by
+a one-time Alembic migration, not on application startup, so later restarts do
+not overwrite edits, re-enable entries, or re-create deleted entries. Existing
+whole-instance backups include the global table through the PostgreSQL database
+dump; individual user inventory exports must not include it.
+
+The two historical quotations are checked against the National Archives
+transcriptions: [Declaration of Independence](https://www.archives.gov/founding-docs/declaration-transcript)
+and [U.S. Constitution](https://www.archives.gov/founding-docs/constitution-transcript).
+The other six quotations are original Armory Ledger copy.
+
+The optional Plugins / Authentik Invitation integration remains planned for a
+later v0.1.8 checkpoint; its credential storage and least-privilege API scope
+are unresolved.
+
+## v0.1.8 / v0.1.9 checkpoint update — confirmed 2026-12-03
+
+The owner accepted and completed v0.1.8-dev.3, Liberty & Legacy Dashboard
+quotations. The Admin Plugins area and optional Authentik Invitation integration
+are next as v0.1.8-dev.4. OIDC sign-in remains deployment-configured and the
+plugin is invitation-only; it must not become identity, group, role, or
+permission management.
+
+User account deletion and private-data purge are deferred to v0.1.9. This is a
+roadmap assignment only; implementation scope and safeguards must be reviewed
+before work begins.
+
 ## Help guide and optional tour — confirmed 2026-11-29
 
 The self-paced Help & Getting Started guide is available to authenticated users

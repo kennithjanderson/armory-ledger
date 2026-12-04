@@ -1,5 +1,32 @@
 # Armory Ledger Implementation Status
 
+## Owner-accepted — v0.1.8-dev.3 Liberty & Legacy dashboard quotations (2026-12-03)
+
+The implementation adds the global quote model, one-time seed migration
+`c3d91a6f2e40` after `b784130f7a7f`, authenticated active-quote delivery,
+account-scoped display preferences, Dashboard rotation, a Settings tab, and
+Armory Admin management pages. Seven focused backend tests pass in a disposable,
+network-isolated container using synthetic SQLite data. Python AST parsing,
+Jinja parsing of seven affected templates, JavaScript syntax checks, and
+`git diff --check` pass. The JavaScript behavior suite is present but could not
+run because `jsdom` is not installed in the host environment. The owner accepted
+the Dashboard Quotes feature after browser review. A development rebuild also
+applied migration `c3d91a6f2e40`; `alembic current` reports it as head, all nine
+seeded quotes are active, and `/health` reports healthy with the database
+connected on application version 0.1.7. The follow-up admin-list cleanup was
+rebuilt on 2026-12-03 and the containers are healthy. The focused JS behavior
+suite remains unrun because `jsdom` is unavailable; syntax checking passed.
+Dev.3 is accepted and complete.
+
+Baseline: `develop/v0.1.8` at `57ed5ea4746d007207cdb0a1f7e90c4808f223fc`,
+with three pre-existing untracked instruction files and the user-supplied
+`instructions/quotes.md` untracked before implementation. This branch has no
+upstream configured. The `v0.1.7` annotated tag's source tree is
+`5d483e89c7264cb8c3ddffbafa6f9b131c3fce16`, matching the source baseline at
+`f94d7fa`; the release-candidate commit itself is intentionally not an ancestor
+of development. The latest committed checkpoint is v0.1.8-dev.2. Application
+version remains 0.1.7.
+
 ## Owner-accepted — v0.1.8-dev.2 accessory compatibility (2026-11-30)
 
 Working-tree implementation adds an accessory-to-firearm compatibility

@@ -622,10 +622,10 @@ implemented.
 
 ### v0.1.8 development sequence
 
-On 2026-11-30, the owner selected three candidate areas for v0.1.8: a reusable
-Admin Plugins area with an optional Authentik Invitation integration, responsive
-mobile layouts for Admin pages containing tables, and accessory compatibility.
-The first implementation checkpoint is Admin mobile layout cleanup (Dev.1).
+On 2026-11-30, the owner selected responsive mobile layouts for Admin pages
+containing tables, accessory compatibility, and a reusable Admin Plugins area
+with an optional Authentik Invitation integration as candidate areas for v0.1.8.
+Admin mobile layout cleanup is Dev.1.
 Backup & Recovery and Email layouts are explicitly out of scope because they
 already fit mobile screens. Desktop table presentations remain unchanged.
 
@@ -644,7 +644,7 @@ the application version without manually maintained suffixes. The development
 rebuild helper supports an optional Cloudflare purge scoped to the configured
 host's `/static/` prefix; its host-only API configuration is not yet supplied.
 
-#### v0.1.8 candidate: Admin Plugins and Authentik Invitation integration
+#### v0.1.8-dev.4 — Admin Plugins and Authentik Invitation integration (next)
 
 The Plugins area is intended to host optional integrations that may be added in
 future releases. The first Authentik integration is limited to creating and
@@ -677,3 +677,25 @@ focused compatibility tests and fourteen transfer regression tests passed in
 disposable, network-isolated test containers; the dev stack was rebuilt and
 reported healthy. The extra magazine needed to make the described four-magazine
 return possible was modeled as acquired by B during the month.
+
+#### v0.1.8-dev.3 — Liberty & Legacy dashboard quotations (complete 2026-12-03)
+
+Add global, administrator-managed quotations to the Dashboard, with individual
+account preferences for automatic 60-second rotation, a random selection on
+each Dashboard load, or no display. Desktop places the transparent quotation
+alongside the existing hero; narrow layouts place it after the inventory summary
+cards. Rotation avoids immediate repeats, pauses while the tab is hidden, and
+respects reduced motion. Administration adds a Quotes tab immediately after
+Email. One schema migration adds the quote table, initial content, and per-user
+preference. Seven focused backend tests pass; JavaScript behavior tests are
+authored but were not run because `jsdom` is unavailable on the host. Migration
+`c3d91a6f2e40` is applied to the development database, and the rebuilt app is
+healthy. The owner accepted browser behavior and the follow-up Quotes admin
+layout on 2026-12-03.
+
+### v0.1.9 candidate — User account deletion and data purge
+
+The owner moved the previously discussed user-deletion work to v0.1.9. It is
+not part of v0.1.8 and is not implemented. Before work starts, document exact
+deletion scope, pre-delete backup and failure handling, sharing cleanup,
+transfer-history retention, audit privacy, and safeguards against self-deletion.

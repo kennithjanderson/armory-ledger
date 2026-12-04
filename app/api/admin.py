@@ -11,6 +11,7 @@ from app.core.csrf import csrf_token, require_csrf
 from app.core.dependencies import get_db, require_admin
 from app.main_templates import templates
 from app.models.announcement import Announcement
+from app.models.dashboard_quote import DashboardQuote
 from app.models.caliber import Caliber
 from app.models.caliber_alias import CaliberAlias
 from app.models.caliber_alias_audit_event import CaliberAliasAuditEvent
@@ -20,8 +21,10 @@ from app.models.manufacturer_alias_audit_event import ManufacturerAliasAuditEven
 from app.models.reference_name_audit_event import ReferenceNameAuditEvent
 from app.models.user import User
 from app.schemas.announcement import AnnouncementRequest
+from app.schemas.dashboard_quote import DashboardQuoteRequest
 from app.schemas.announcement_schedule import SchedulePreview
 from app.services.announcement_service import save_announcement
+from app.services.dashboard_quote_service import delete_dashboard_quote, save_dashboard_quote
 from app.services.manufacturer_service import (
     add_manufacturer_alias,
     delete_manufacturer_alias,
@@ -358,3 +361,63 @@ def announcement_create(payload: AnnouncementRequest, current_user: User = Depen
 def announcement_update(announcement_id: UUID, payload: AnnouncementRequest, current_user: User = Depends(require_admin), db: Session = Depends(get_db)):
     announcement = save_announcement(db, payload, current_user.id, get_announcement(db, announcement_id))
     return {"success": True, "id": str(announcement.id)}
+
+
+@router.get("/quotes")
+def dashboard_quotes(request: Request, current_user: User = Depends(require_admin), db: Session = Depends(get_db)):
+    records = db.scalars(
+        select(DashboardQuote).order_by(DashboardQuote.created_at.desc(), DashboardQuote.id)
+    ).all()
+    return render(request, current_user, "admin/quotes/list.html", quotes=records)
+
+
+@router.get("/quotes/new")
+def dashboard_quote_new(request: Request, current_user: User = Depends(require_admin)):
+    return render(request, current_user, "admin/quotes/form.html", quote=None)
+
+
+def get_dashboard_quote(db: Session, quote_id: UUID) -> DashboardQuote:
+    quote = db.get(DashboardQuote, quote_id)
+    if quote is None:
+        raise HTTPException(status_code=404, detail="Dashboard quote not found.")
+    return quote
+
+
+@router.get("/quotes/{quote_id}/edit")
+def dashboard_quote_edit(
+    quote_id: UUID, request: Request,
+    current_user: User = Depends(require_admin), db: Session = Depends(get_db),
+):
+    return render(
+        request, current_user, "admin/quotes/form.html",
+        quote=get_dashboard_quote(db, quote_id),
+    )
+
+
+@router.post("/quotes", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_csrf)])
+def dashboard_quote_create(
+    payload: DashboardQuoteRequest, current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    quote = save_dashboard_quote(db, payload, current_user.id)
+    return {"success": True, "id": str(quote.id)}
+
+
+@router.put("/quotes/{quote_id}", dependencies=[Depends(require_csrf)])
+def dashboard_quote_update(
+    quote_id: UUID, payload: DashboardQuoteRequest,
+    current_user: User = Depends(require_admin), db: Session = Depends(get_db),
+):
+    quote = save_dashboard_quote(db, payload, current_user.id, get_dashboard_quote(db, quote_id))
+    return {"success": True, "id": str(quote.id)}
+
+
+@router.delete("/quotes/{quote_id}", dependencies=[Depends(require_csrf)])
+def dashboard_quote_delete(
+    quote_id: UUID, payload: dict,
+    current_user: User = Depends(require_admin), db: Session = Depends(get_db),
+):
+    if payload.get("confirmation") != "DELETE QUOTE":
+        raise HTTPException(status_code=422, detail="Confirm quote deletion with DELETE QUOTE.")
+    delete_dashboard_quote(db, get_dashboard_quote(db, quote_id))
+    return {"success": True}

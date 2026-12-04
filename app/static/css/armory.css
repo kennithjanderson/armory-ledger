@@ -2463,6 +2463,120 @@ body.background-prompt-fallback-open::after { content: ""; position: fixed; inse
     margin: 42px 0;
 }
 
+/* Liberty & Legacy stays part of the dashboard hero without a card surface. */
+.dashboard-layout--with-quote {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(18rem, .92fr);
+    grid-template-areas:
+        "intro quote"
+        "rule quote"
+        "summary summary";
+    column-gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+}
+.dashboard-layout--with-quote .dashboard-intro { grid-area: intro; }
+.dashboard-layout--with-quote .dashboard-rule { grid-area: rule; }
+.dashboard-layout--with-quote .dashboard-summary { grid-area: summary; }
+.dashboard-quote {
+    grid-area: quote;
+    align-self: stretch;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1rem 0;
+    text-align: center;
+    color: var(--navy);
+}
+.dashboard-quote h2 {
+    margin: 0 0 1rem;
+    color: var(--crimson);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+}
+.dashboard-quote-copy {
+    min-height: 8.5rem;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.65rem, 2.6vw, 2.25rem);
+    font-style: italic;
+    line-height: 1.35;
+    text-wrap: pretty;
+    transition: opacity 180ms ease;
+}
+.dashboard-quote-attribution {
+    margin: 1rem 0 0;
+    color: var(--text-muted);
+    font-size: .86rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+}
+.dashboard-quote.is-fading .dashboard-quote-copy,
+.dashboard-quote.is-fading .dashboard-quote-attribution { opacity: 0; }
+.app-page[data-background-theme="freedom"].dashboard-page .dashboard-quote {
+    color: #14223a;
+    text-shadow: 0 1px 6px rgba(241, 237, 227, .9);
+}
+.dashboard-quote-editor-preview {
+    margin: 1.5rem 0;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    color: var(--navy);
+}
+.dashboard-quote-editor-preview h2 {
+    margin: 0 0 1rem;
+    color: var(--crimson);
+    font-size: .75rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+.dashboard-quote-editor-preview blockquote,
+.admin-quote-preview {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.dashboard-quote-editor-preview blockquote { font-size: 1.35rem; }
+.dashboard-quote-editor-preview p { margin: .8rem 0 0; color: var(--text-muted); }
+.quote-sort-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .55rem .8rem;
+    margin: 1rem 0;
+    color: var(--navy);
+    font-weight: 600;
+}
+.quote-sort-controls select {
+    min-width: 13rem;
+    max-width: 100%;
+    padding: .55rem .7rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+}
+.quote-sort-note { color: var(--text-muted); font-size: .82rem; font-weight: 400; }
+.admin-table--quotes td:first-child { min-width: 18rem; }
+.admin-table--quotes .quote-active-column { width: 6.5rem; white-space: nowrap; }
+.quote-active-status { display: inline-block; white-space: nowrap; }
+.admin-quote-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.admin-quote-actions .button-link,
+.admin-quote-actions button { width: auto; min-width: 5rem; margin: 0; text-align: center; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-quote-copy,
+    .dashboard-quote-attribution { transition: none; }
+}
+
 .dashboard-stat {
     display: flex;
     min-height: 170px;
@@ -2517,6 +2631,20 @@ body.background-prompt-fallback-open::after { content: ""; position: fixed; inse
    --------------------------------------------------------- */
 
 @media (max-width: 900px) {
+    .dashboard-layout--with-quote {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "intro"
+            "rule"
+            "summary"
+            "quote";
+        column-gap: 0;
+    }
+    .dashboard-layout--with-quote .dashboard-quote {
+        min-height: 15rem;
+        padding: .5rem 0 1rem;
+    }
+    .dashboard-quote-copy { min-height: 6.5rem; font-size: clamp(1.4rem, 3.8vw, 1.8rem); }
     .dashboard-summary {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -2725,6 +2853,13 @@ body.background-prompt-fallback-open::after { content: ""; position: fixed; inse
     .admin-table-scroll--card-list .admin-table--mobile-cards .admin-table-empty td::before { content: none; }
     .admin-table-scroll--card-list .admin-table-actions .button-link,
     .admin-table-scroll--card-list .admin-table-actions button { width: 100%; }
+    .admin-table--quotes .quote-active-column { width: auto; }
+    .admin-table--quotes .admin-quote-actions { flex-wrap: nowrap; }
+    .admin-table--quotes .admin-quote-actions .button-link,
+    .admin-table--quotes .admin-quote-actions button { width: auto; flex: 1 1 0; min-width: 0; }
+    .quote-sort-controls { align-items: flex-start; }
+    .quote-sort-controls label { flex: 0 0 100%; }
+    .quote-sort-controls select { width: 100%; }
 
     .admin-table-scroll--user-cards .admin-table--users {
         display: block;

@@ -15,6 +15,10 @@ class User(Base):
             "background_theme IN ('standard', 'powder_stained', 'freedom')",
             name="ck_users_background_theme",
         ),
+        CheckConstraint(
+            "dashboard_quote_preference IN ('automatic', 'page_load', 'disabled')",
+            name="ck_users_dashboard_quote_preference",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -58,6 +62,9 @@ class User(Base):
     )
     background_theme_selected: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default="false"
+    )
+    dashboard_quote_preference: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="automatic", server_default="automatic",
     )
 
     last_login_at: Mapped[datetime | None] = mapped_column(

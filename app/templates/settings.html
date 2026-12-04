@@ -17,6 +17,22 @@
         <div class="operations-actions"><button class="button-primary" type="submit">Save background</button><span id="background-result" class="operation-message" role="status" aria-live="polite"></span></div>
     </form>
 </section>
+{% elif settings_tab == 'quotes' %}
+<section class="operations-card" aria-labelledby="dashboard-quote-settings-heading">
+    <h2 id="dashboard-quote-settings-heading">Dashboard quote display</h2>
+    <p>Choose how Liberty &amp; Legacy quotations appear on your dashboard. This preference applies only to your account.</p>
+    <form id="dashboard-quote-preferences" data-csrf-token="{{ csrf_token }}" data-endpoint="/api/settings/dashboard-quotes">
+        <div class="form-field">
+            <label for="dashboard-quote-preference">Display preference</label>
+            <select id="dashboard-quote-preference" name="preference">
+                <option value="automatic" {% if current_user.dashboard_quote_preference == 'automatic' %}selected{% endif %}>Automatic rotation (every 60 seconds)</option>
+                <option value="page_load" {% if current_user.dashboard_quote_preference == 'page_load' %}selected{% endif %}>Choose a quote when the dashboard loads</option>
+                <option value="disabled" {% if current_user.dashboard_quote_preference == 'disabled' %}selected{% endif %}>Disabled</option>
+            </select>
+        </div>
+        <div class="operations-actions"><button class="button-primary" type="submit">Save quote preference</button><span id="dashboard-quote-preference-result" class="operation-message" role="status" aria-live="polite"></span></div>
+    </form>
+</section>
 {% else %}
 <section class="operations-card" aria-labelledby="notification-settings-heading">
     <h2 id="notification-settings-heading">Notification settings</h2>
@@ -47,4 +63,4 @@
 </section>
 {% endif %}
 {% endblock %}
-{% block head %}{% if settings_tab == 'background' %}<script src="{{ url_for('static', path='/js/background-preferences.js') }}?v={{ app_version }}" defer></script>{% endif %}{% endblock %}
+{% block head %}{% if settings_tab == 'background' %}<script src="{{ url_for('static', path='/js/background-preferences.js') }}?v={{ app_version }}" defer></script>{% elif settings_tab == 'quotes' %}<script src="{{ url_for('static', path='/js/dashboard-quote-preferences.js') }}?v={{ app_version }}" defer></script>{% endif %}{% endblock %}

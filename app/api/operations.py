@@ -185,7 +185,7 @@ def notifications(request: Request,user=Depends(get_current_user)):
 @user_routes.get('/settings')
 def settings_page(request: Request,user=Depends(get_current_user)):
     tab = request.query_params.get('tab', 'notifications')
-    if tab not in {'background', 'notifications'}:
+    if tab not in {'background', 'notifications', 'quotes'}:
         tab = 'notifications'
     return templates.TemplateResponse(request=request,name='settings.html',context={
         'app_name':settings.app_name,'app_version':settings.app_version,'current_user':user,

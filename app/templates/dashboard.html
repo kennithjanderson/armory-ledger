@@ -5,7 +5,8 @@
 
 {% block content %}
 
-<section class="page-heading">
+<div class="dashboard-layout{% if dashboard_quote %} dashboard-layout--with-quote{% endif %}">
+<section class="page-heading dashboard-intro">
     <div class="page-marker">PERSONAL ARMORY</div>
 
     <h1>Your collection,<br><span>at a glance.</span></h1>
@@ -15,7 +16,7 @@
     </p>
 </section>
 
-<div class="heritage-rule" aria-hidden="true">
+<div class="heritage-rule dashboard-rule" aria-hidden="true">
     <span class="rule-blue"></span>
     <span class="rule-ivory"></span>
     <span class="rule-red"></span>
@@ -64,6 +65,19 @@
     </a>
 </section>
 
+{% if dashboard_quote %}
+<aside class="dashboard-quote" id="dashboard-quote" aria-labelledby="dashboard-quote-heading" data-preference="{{ dashboard_quote_preference }}">
+    <h2 id="dashboard-quote-heading">Liberty &amp; Legacy</h2>
+    <blockquote class="dashboard-quote-copy" id="dashboard-quote-copy">{{ dashboard_quote.quote }}</blockquote>
+    <p class="dashboard-quote-attribution" id="dashboard-quote-attribution">— {{ dashboard_quote.author or 'Unknown' }}, {{ dashboard_quote.date or 'Unknown' }}</p>
+</aside>
+{% endif %}
+</div>
+
+{% if dashboard_quote and dashboard_quote_preference == 'automatic' %}
+<script type="application/json" id="dashboard-quotes-data">{{ dashboard_quotes | tojson }}</script>
+{% endif %}
+
 {% if show_background_prompt %}
 <dialog id="background-prompt" class="background-dialog" aria-labelledby="background-prompt-title" aria-describedby="background-prompt-description">
     <h2 id="background-prompt-title">Choose your background</h2>
@@ -79,4 +93,4 @@
 
 {% endblock %}
 
-{% block head %}{% if show_background_prompt %}<script src="{{ url_for('static', path='/js/background-preferences.js') }}?v={{ app_version }}" defer></script>{% endif %}{% endblock %}
+{% block head %}{% if show_background_prompt %}<script src="{{ url_for('static', path='/js/background-preferences.js') }}?v={{ app_version }}" defer></script>{% endif %}{% if dashboard_quote_preference == 'automatic' and dashboard_quote %}<script src="{{ url_for('static', path='/js/dashboard-quotes.js') }}?v={{ app_version }}" defer></script>{% endif %}{% endblock %}

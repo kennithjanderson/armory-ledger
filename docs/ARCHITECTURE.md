@@ -80,9 +80,10 @@ paths commit explicitly, with rollback handling in many services.
 | `/sharing`, `/api/shares/*`, `/api/sharing-invitations/*` | Authenticated share invitation and section-grant management |
 | `/transfers`, `/transfers/new`, `/transfers/{id}`, `/api/transfers/*` | Existing-account inventory transfer requests; participant-only views and CSRF-protected create/respond actions |
 | `/settings?tab=*`, `/api/settings/background` | Authenticated Background and Notifications settings tabs; Inventory Sharing links to its management page |
+| `/api/dashboard/quotes`, `/api/settings/dashboard-quotes` | Authenticated active quote feed and account-scoped quote display preference |
 | `/help` | Authenticated self-paced guide and launch point for the optional guided tour |
 | `/reference/calibers` | Authenticated shared caliber creation |
-| `/admin*` | Admin landing, account identities, references, manufacturer/caliber alias and canonical-name management, announcement management |
+| `/admin*` | Admin landing, account identities, references, manufacturer/caliber alias and canonical-name management, announcement and dashboard quote management |
 | `/about` | Authenticated About / Privacy page |
 
 GET handlers generally render HTML; POST/PUT handlers accept JSON. Business
@@ -167,7 +168,7 @@ timestamps, and JSONB for audit changes.
 
 | Domain | Main relationships |
 | --- | --- |
-| Identity | `User` owns private inventory, is referenced as audit actor/announcement author, and stores the selected background theme |
+| Identity | `User` owns private inventory, is referenced as audit actor/announcement author, and stores the selected background theme and dashboard quote preference |
 | Shared manufacturers | `Organization` has an optional one-to-one `ManufacturerProfile`; aliases point to organizations; administrator alias and canonical-name changes have actor-attributed audit trails; typed organization relationships connect two organizations |
 | Shared calibers | `CaliberAlias` points to `Caliber`; firearms and ammunition products reference calibers; alias changes have an actor-attributed trail, while canonical-name audit records store reference type/UUID, actor and old/new labels |
 | Firearms | `Firearm` references owner, optional manufacturer organization, optional caliber |
@@ -178,6 +179,7 @@ timestamps, and JSONB for audit changes.
 | Sharing foundation | `InventoryShare` links an owner to an optional recipient UUID and email snapshot; `InventoryShareAuditEvent` records invitation/grant changes. Each record carries separate Firearms, Ammunition, Accessories and Shooting Log access levels. |
 | Transfers (v0.1.7-dev.3) | `InventoryTransfer` links a sender and recipient; item rows snapshot selected source data/pricing and reference recipient-owned firearm/accessory/ammo records; transfer audit rows record request lifecycle. Firearms preserve a lifetime-round baseline, accessories have purchase price and owned/sold/given status, and ammo ledger rows carry optional acquisition/sale totals. Migration `f62a19d30c84` is applied in the development database. |
 | Announcements | `Announcement` references creator/updater users and a scheduled time window |
+| Dashboard quotations | Global `DashboardQuote` rows hold plain-text quote/author/free-form date, active state, and optional creator/updater references; each user stores only their own display preference |
 
 The Dashboard firearm total is the count of the current user's firearms with
 `FirearmStatus.OWNED`. Sold, transferred, decommissioned and other statuses do
@@ -696,3 +698,35 @@ administrator-scoped notices remain server-side administrator-only. The new
 schema revision is `6ec8a2f145bd` after `a47c91e2d563`; it is applied to the
 development database. The owner confirmed in-app and email browser acceptance
 for low-inventory and reached-zero triggers on 2026-10-20.
+
+## Dashboard quotations — v0.1.8-dev.3 working tree, 2026-12-03
+
+`DashboardQuote` is global application content. Its fields are UUID, plain-text
+quote, optional author, optional free-form date, active state, optional creator
+and updater user references, and timestamps. `User.dashboard_quote_preference`
+is constrained to `automatic`, `page_load`, or `disabled`, defaulting to
+`automatic`. Migration `c3d91a6f2e40` follows `b784130f7a7f`; it seeds nine
+initial records with stable IDs and conflict-do-nothing inserts. Seeding runs
+only as part of this one-time migration, never at application startup. The
+downgrade refuses to discard quote rows or non-default user preferences.
+
+The authenticated Dashboard route selects one active quotation server-side to
+avoid blank initial rendering. When automatic rotation is selected, its client
+script polls the authenticated `/api/dashboard/quotes` feed, updates text with
+`textContent`, rotates every 60 seconds without immediate repetition, pauses
+while the tab is hidden, and disables fades for reduced-motion users. The feed
+returns only ID, quote, author, and date. The Dashboard HTML autoescapes its
+server-rendered content. Armory Admin-only `/admin/quotes` pages provide CRUD,
+active toggling, a text-only live preview, explicit deletion confirmation, and
+CSRF-protected mutations; creator/updater IDs follow the Announcement pattern.
+`/settings?tab=quotes` saves an account-scoped preference through a CSRF-
+protected endpoint. Existing full-database backup and restore include this
+global table automatically; no individual inventory export is introduced here.
+
+The desktop quote uses the open hero space without a card, while layouts at the
+existing 900px breakpoint move it below the inventory summary cards. The
+development rebuild applied migration `c3d91a6f2e40` on 2026-12-03;
+`alembic current` reports it as head and all nine initial quotes are active.
+The rebuilt application reports healthy with its database connected. Browser
+acceptance remains pending. See `docs/IMPLEMENTATION_STATUS.md` and
+`docs/ROADMAP.md` for current verification state.
